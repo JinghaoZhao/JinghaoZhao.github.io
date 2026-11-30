@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-11-30",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2134,6 +2134,26 @@
         "云计算"
       ],
       "excerpt": "Slurm 26.11 的层级资源插件把共享量子处理器的容量、节点可达性与作业生命周期纳入统一调度，揭示量子与经典混合计算进入超算中心的工程瓶颈。"
+    },
+    {
+      "id": "2026-11-30-anthropic-working-with-ai",
+      "sequence": 102,
+      "title": "AI 让企业少招人，却不一定裁员：58 家公司的真实采用经验揭示了组织生产率的瓶颈",
+      "source_title": "Working with AI",
+      "source_author": "Nathan Wilmers, Maxim Massenkoff, Peter McCrory",
+      "source_date": "2026-11-23",
+      "source_url": "https://www.anthropic.com/research/working-with-ai",
+      "delivery_date": "2026-11-30",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-11-30-anthropic-working-with-ai.md",
+      "tags": [
+        "AI 应用",
+        "组织生产率",
+        "企业自动化",
+        "劳动力市场"
+      ],
+      "excerpt": "基于58家美国企业的66次访谈，分析AI对招聘、外包、业务产出和组织结构的影响，以及局部任务加速为何未必转化为整体生产率。"
     }
   ]
 }
