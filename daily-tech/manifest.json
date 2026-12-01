@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-01",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2154,6 +2154,29 @@
         "劳动力市场"
       ],
       "excerpt": "基于58家美国企业的66次访谈，分析AI对招聘、外包、业务产出和组织结构的影响，以及局部任务加速为何未必转化为整体生产率。"
+    },
+    {
+      "id": "2026-12-01-huggingface-state-of-open-source-fall-2026",
+      "sequence": 103,
+      "title": "开放权重 AI 的两张成绩单：软件工程追近闭源前沿，科研任务为何仍有巨大差距？",
+      "source_title": "State of Open Source on Hugging Face: Fall 2026",
+      "source_author": "Ian Reynolds, Avijit Ghosh, Brigitte Tousignant, Adina Yakefu, Irene Solaiman",
+      "source_date": "2026-11-30",
+      "source_url": "https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026",
+      "delivery_date": "2026-12-01",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-01-huggingface-state-of-open-source-fall-2026.md",
+      "tags": [
+        "开放权重",
+        "AI模型",
+        "科研",
+        "智能体",
+        "机器人",
+        "算力"
+      ],
+      "excerpt": "Hugging Face 秋季报告显示，开放权重模型在软件工程评测中以较低费用接近闭源模型，但科学工作流仍存在巨大差距；开放数据、评测及自主部署正在改变竞争结构。",
+      "reading_minutes": 9
     }
   ]
 }
