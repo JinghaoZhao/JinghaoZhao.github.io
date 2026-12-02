@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-12-02",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2177,6 +2177,27 @@
       ],
       "excerpt": "Hugging Face 秋季报告显示，开放权重模型在软件工程评测中以较低费用接近闭源模型，但科学工作流仍存在巨大差距；开放数据、评测及自主部署正在改变竞争结构。",
       "reading_minutes": 9
+    },
+    {
+      "id": "2026-12-02-nvidia-cosmos-3-local-offloading",
+      "sequence": 104,
+      "title": "12GB 显存也能运行视频世界模型：Cosmos 3 Nano 如何用内存和等待时间换取本地生成能力",
+      "source_title": "How to Run NVIDIA Cosmos 3 on Local AI Devices Using Hugging Face Diffusers",
+      "source_author": "Atharva Joshi and Jibin Varghese",
+      "source_date": "2026-11-24",
+      "source_url": "https://developer.nvidia.com/blog/how-to-run-nvidia-cosmos-3-on-local-ai-devices-using-hugging-face-diffusers/",
+      "delivery_date": "2026-12-02",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-02-nvidia-cosmos-3-local-offloading.md",
+      "tags": [
+        "物理AI",
+        "世界模型",
+        "GPU",
+        "本地推理",
+        "显存优化"
+      ],
+      "excerpt": "Cosmos 3 Nano 将权重存放在主机内存，并按需搬运至 GPU，使 12GB 显存可运行视频世界模型；实测 720p 文生视频仍需约 44 分钟，揭示容量、传输与延迟之间的取舍。"
     }
   ]
 }
