@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-02",
+  "updated_at": "2026-12-03",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2198,6 +2198,29 @@
         "显存优化"
       ],
       "excerpt": "Cosmos 3 Nano 将权重存放在主机内存，并按需搬运至 GPU，使 12GB 显存可运行视频世界模型；实测 720p 文生视频仍需约 44 分钟，揭示容量、传输与延迟之间的取舍。"
+    },
+    {
+      "id": "2026-12-03-openai-performance-factory",
+      "sequence": 105,
+      "title": "Codex 三个月调查逾 1700 起性能问题：OpenAI 如何把故障诊断变成持续运转的工程系统",
+      "source_title": "How OpenAI’s Performance Factory keeps ChatGPT fast",
+      "source_author": "Okay Zed, Cyrus Forbes",
+      "source_date": "2026-11-19",
+      "source_url": "https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/",
+      "delivery_date": "2026-12-03",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-03-openai-performance-factory.md",
+      "tags": [
+        "AI Agent",
+        "Codex",
+        "性能工程",
+        "软件工程",
+        "云计算"
+      ],
+      "excerpt": "OpenAI 的性能工厂以持久任务状态、云端 Codex、独立反证审查及部署后验证串联故障处置，三个多月追踪逾 1700 次调查并确定逾 600 起根因。",
+      "reading_minutes": 7,
+      "source_link_note": "OpenAI Engineering 原文免费可读。"
     }
   ]
 }
