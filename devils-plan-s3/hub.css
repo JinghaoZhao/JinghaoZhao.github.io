@@ -504,37 +504,14 @@
   to { opacity: 0.65; }
 }
 
-/* TBA Finale Teaser Card */
-.hub-card-tba {
-  border-style: dashed;
-  border-color: var(--dp-border-strong);
-  cursor: default;
-}
-
-.hub-card-tba:hover {
-  transform: none;
+/* Championship Finale Card Accent */
+.hub-card-final {
   border-color: var(--dp-border-strong);
 }
 
-.hub-card-tba::after {
-  display: none;
-}
-
-.hub-tba-pill {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 40px;
-  border-radius: var(--dp-radius-sm);
-  border: 1px dashed var(--dp-border-strong);
-  background: var(--dp-surface-row);
-  color: var(--dp-ink-muted);
-  font-family: var(--dp-font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
+.hub-card-final::before {
+  height: 3.5px;
+  background: linear-gradient(90deg, transparent, var(--dp-brass-bright), var(--dp-crimson-bright), var(--dp-brass-bright), transparent);
 }
 
 .hub-empty {

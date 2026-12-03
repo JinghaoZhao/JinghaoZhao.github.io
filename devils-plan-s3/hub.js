@@ -45,6 +45,7 @@ const CATEGORIES = [
   { key: 'PRISON', label: { zh: '监狱赛 Prison', en: 'Prison Match' } },
   { key: 'EXILE', label: { zh: '流放地 Exile', en: 'Exile Match' } },
   { key: 'HIDDEN', label: { zh: '隐藏关 Hidden', en: 'Hidden Stage' } },
+  { key: 'FINAL', label: { zh: '总决赛 Final', en: 'Final' } },
 ];
 
 const EMBLEMS = {
@@ -67,6 +68,14 @@ const EMBLEMS = {
   symmetry: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M10 6 4 12l6 6V6ZM14 6l6 6-6 6V6Z" fill="currentColor" fill-opacity="0.16"/></svg>`,
   temple: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 9 12 3l9 6H3Z"/><path d="M5 9v10M9.5 9v10M14.5 9v10M19 9v10M3 19h18"/></svg>`,
   vault: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="4.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>`,
+  radar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" stroke-dasharray="2.5 2.5"/><path d="M12 12 18.5 7.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>`,
+  tower: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="5" y="16" width="14" height="4" rx="1"/><rect x="6.5" y="10.5" width="11" height="4" rx="1"/><rect x="8" y="5" width="8" height="4" rx="1" fill="currentColor" fill-opacity="0.22"/><path d="M12 2.5v2.5"/></svg>`,
+  gomoku: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h16M7 4v16M12 4v16M17 4v16" opacity="0.45"/><circle cx="7" cy="7" r="2.1" fill="currentColor"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/><circle cx="17" cy="17" r="2.1" fill="currentColor"/><circle cx="17" cy="7" r="2.1" stroke-width="1.8"/></svg>`,
+  blackjack: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="5" width="10.5" height="14" rx="2"/><rect x="10.5" y="3.5" width="10" height="14" rx="2" fill="var(--dp-bg-slate)"/><path d="M15.5 7.5v6M12.8 10.5h5.4" stroke-linecap="round"/></svg>`,
+  gradient: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="6" width="3.2" height="12" rx="1" fill="currentColor" fill-opacity="0.92"/><rect x="6.9" y="6" width="3.2" height="12" rx="1" fill="currentColor" fill-opacity="0.52"/><rect x="11.3" y="6" width="3.2" height="12" rx="1" fill="currentColor" fill-opacity="0.16"/><rect x="15.7" y="6" width="3.2" height="12" rx="1" fill="currentColor" fill-opacity="0.52"/><rect x="20.1" y="6" width="1.8" height="12" rx="0.8" fill="currentColor" fill-opacity="0.92"/></svg>`,
+  crown: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 17.5 5 8l4.5 4L12 5.5 14.5 12 19 8l2 9.5H3Z" fill="currentColor" fill-opacity="0.16"/><path d="M4 20.5h16" stroke-linecap="round"/></svg>`,
+  link: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.2" fill="currentColor"/><circle cx="18" cy="18" r="2.2" fill="currentColor"/><path d="M8.2 6H14v6h4v3.8"/><circle cx="18" cy="6" r="2" /><circle cx="6" cy="18" r="2" /><path d="M6 15.8V12h4v-2" opacity="0.55"/></svg>`,
+  traffic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7" y="2.5" width="10" height="19" rx="3"/><circle cx="12" cy="7" r="2" fill="#22c55e" stroke="none"/><circle cx="12" cy="12" r="2" fill="#f59e0b" stroke="none"/><circle cx="12" cy="17" r="2" fill="#dc3545" stroke="none"/></svg>`,
 };
 
 const SPACE_ACCENT_VAR = {
@@ -75,6 +84,7 @@ const SPACE_ACCENT_VAR = {
   prison: 'var(--dp-crimson)',
   exile: 'var(--dp-amber)',
   hidden: 'var(--dp-violet)',
+  final: 'var(--dp-brass-bright)',
 };
 
 const SPACE_GLOW = {
@@ -83,6 +93,7 @@ const SPACE_GLOW = {
   prison: 'rgba(220, 53, 69, 0.16)',
   exile: 'rgba(245, 158, 11, 0.15)',
   hidden: 'rgba(167, 139, 250, 0.16)',
+  final: 'rgba(240, 196, 81, 0.22)',
 };
 
 let catalog = { games: [] };
@@ -184,8 +195,8 @@ function openHubRenameModal() {
         <p style="font-size:12px;color:var(--dp-ink-muted);margin:8px 0 16px;">
           ${
             lang === 'zh'
-              ? '保存后自动同步至全部 19 款游戏，联机时亦可随时修改。'
-              : 'Saved across all 19 games and editable anytime mid-match.'
+              ? '保存后自动同步至全部 27 款游戏，联机时亦可随时修改。'
+              : 'Saved across all 27 games and editable anytime mid-match.'
           }
         </p>
         <div style="display:flex;justify-content:flex-end;gap:10px;">
@@ -243,16 +254,18 @@ function matchesCategory(game, filterKey) {
   if (filterKey === 'MINI') return cat.includes('MINI');
   if (filterKey === 'PRISON') return cat.includes('PRISON') || cat.includes('DEATH');
   if (filterKey === 'EXILE') return cat.includes('EXILE') || cat.includes('REVIV');
-  if (filterKey === 'HIDDEN') return cat.includes('HIDDEN') || cat.includes('FINAL');
+  if (filterKey === 'HIDDEN') return cat.includes('HIDDEN');
+  if (filterKey === 'FINAL') return cat.includes('FINAL');
   return true;
 }
 
 function badgeClassFor(category) {
   const c = String(category || '').toUpperCase();
+  if (c.includes('FINAL')) return 'dp-badge dp-badge-final';
   if (c.includes('PRISON') || c.includes('DEATH')) return 'dp-badge dp-badge-crimson';
   if (c.includes('EXILE')) return 'dp-badge dp-badge-amber';
   if (c.includes('MINI')) return 'dp-badge dp-badge-cyan';
-  if (c.includes('HIDDEN') || c.includes('FINAL')) return 'dp-badge dp-badge-violet';
+  if (c.includes('HIDDEN')) return 'dp-badge dp-badge-violet';
   return 'dp-badge';
 }
 
@@ -267,36 +280,6 @@ function parseQuickJoinInput(rawVal) {
     } catch (_) {}
   }
   return { slug: null, code: normalizeRoomCode(trimmed) };
-}
-
-function renderTbaCard(lang) {
-  return `
-    <article class="hub-card hub-card-tba" data-motion-key="card-tba" aria-label="Episodes 11 to 14 Finale TBA">
-      <div class="hub-card-top">
-        <span class="dp-badge dp-badge-crimson">${lang === 'zh' ? '待播剧集 · TBA' : 'UPCOMING · TBA'}</span>
-        <span class="hub-card-ep">EP 11–14 · DAY 5–7</span>
-      </div>
-      <div class="hub-card-head">
-        <div class="hub-card-emblem" style="--card-accent:var(--dp-crimson);--card-glow:rgba(220,53,69,0.16);">
-          ${EMBLEMS.piece}
-        </div>
-        <div>
-          <h3 class="hub-card-title">${lang === 'zh' ? '第 11–14 集终极决战' : 'Ep 11–14 · Grand Finale'}</h3>
-          <div class="hub-card-subtitle" style="color:var(--dp-crimson-bright);">
-            ${lang === 'zh' ? 'Day 5–7 主赛 / 监狱赛 / 总决赛' : 'Day 5–7 Matches & Finale · 미공개'}
-          </div>
-        </div>
-      </div>
-      <p class="hub-card-tagline">
-        ${
-          lang === 'zh'
-            ? '第三季最终周（第 11–14 集）上线后将按同套联机规范第一时间追加收录，绝不混入 S1/S2 旧作。'
-            : 'Season 3 final batch (Episodes 11–14: Days 5–7 & Grand Finale) will be added faithfully once broadcast.'
-        }
-      </p>
-      <div class="hub-tba-pill">⏳ ${lang === 'zh' ? '敬请期待 · 播出后更新' : 'LOCKED UNTIL BROADCAST'}</div>
-    </article>
-  `;
 }
 
 // Persistent Filter Bar (mounts buttons once so focus & DOM identity NEVER break!)
@@ -345,16 +328,23 @@ function updateFilterBar(games) {
 
 function renderHub({ fromFilter = false } = {}) {
   const lang = I18n.getLang();
+  const eyebrow = document.getElementById('hub-eyebrow-text');
+  if (eyebrow) {
+    eyebrow.textContent = I18n.t({
+      zh: 'NETFLIX · 全 14 集完整收录 · 含总决赛三局',
+      en: 'NETFLIX · COMPLETE 14-EPISODE ARCHIVE · ALL 27 GAMES',
+    });
+  }
   el.lead.textContent = I18n.t({
-    zh: '《魔鬼的计谋》第三季（Ep 1–10）全部 19 款脑力博弈。浏览器即开即玩——支持 5 位房间码实时联机、单人 AI 对战与同屏传屏。',
-    en: "All 19 mind games from The Devil's Plan S3 (Ep 1–10). Play instantly in your browser — live room-code multiplayer, Solo AI, or Pass & Play.",
+    zh: '《魔鬼的计谋》第三季（全 14 集，含总决赛三场决战）全部 27 款脑力博弈完整收录。浏览器即开即玩——支持 5 位房间码实时联机、单人 AI 对战与同屏传屏。',
+    en: "Complete 14-episode archive of The Devil's Plan S3 (including all 3 Grand Finale matches) — all 27 playable mind games with live room-code multiplayer, Solo AI, and Pass & Play.",
   });
 
   const pillars = [
-    { zh: '19 款第三季全收录 (Ep 1–10)', en: 'All 19 Season 3 Games (Ep 1–10)' },
+    { zh: '全 14 集 · 27 款完整收录', en: 'Complete 14 Episodes · 27 Games' },
+    { zh: '含总决赛 3 场终极对决', en: 'All 3 Grand Finale Matches' },
     { zh: 'P2P + 加密中继实时联机', en: 'P2P + Encrypted Relay Online' },
-    { zh: '单人智能 AI 随时开局', en: 'Instant Solo vs AI Bots' },
-    { zh: '同屏传屏隐私护盾', en: 'Pass-and-Play Privacy Shield' },
+    { zh: '单人 AI & 同屏隐私护盾', en: 'Solo AI & Pass-and-Play Shield' },
   ];
   Motion.patchDOM(
     el.pillars,
@@ -404,8 +394,8 @@ function renderHub({ fromFilter = false } = {}) {
   const visible = games.filter((g) => matchesCategory(g, activeCategory));
   const countPrefix =
     lang === 'zh'
-      ? `共收录 ${games.length} 款可玩模块（Ep 1–10）· 当前显示 `
-      : `${games.length} playable modules (Ep 1–10) · showing `;
+      ? `全季 14 集共收录 ${games.length} 款可玩模块 · 当前显示 `
+      : `Complete season: ${games.length} playable modules (Ep 1–14) · showing `;
   const countSuffix = lang === 'zh' ? ' 款' : '';
 
   let shownSpan = el.catCount.querySelector('#hub-shown-num');
@@ -454,9 +444,10 @@ function renderHub({ fromFilter = false } = {}) {
       const emblem = EMBLEMS[g.icon] || EMBLEMS.piece;
       const href = `./games/${encodeURIComponent(g.slug)}/`;
       const staggerCls = shouldStagger ? ' is-stagger-in' : '';
+      const finalCls = g.space === 'final' ? ' hub-card-final' : '';
       const staggerStyle = shouldStagger ? `--stagger-i:${Math.min(idx, 8)};` : '';
       return `
-        <article class="hub-card${staggerCls}" data-motion-key="card-${UI.escapeHtml(g.slug)}" style="${staggerStyle}--card-accent:${accent};--card-glow:${glow};">
+        <article class="hub-card${finalCls}${staggerCls}" data-motion-key="card-${UI.escapeHtml(g.slug)}" style="${staggerStyle}--card-accent:${accent};--card-glow:${glow};">
           <div class="hub-card-top">
             <span class="${badgeClassFor(g.category)}">${UI.escapeHtml(g.category || 'MATCH')}</span>
             <span class="hub-card-ep">${UI.escapeHtml(g.episode || 'S3')}</span>
@@ -485,8 +476,7 @@ function renderHub({ fromFilter = false } = {}) {
     })
     .join('');
 
-  const showTba = activeCategory === 'ALL' || activeCategory === 'MAIN';
-  Motion.patchDOM(el.grid, cardsHtml + (showTba ? renderTbaCard(lang) : ''), {
+  Motion.patchDOM(el.grid, cardsHtml, {
     onMountNode: (node) => {
       if (initialGridLoaded) node.classList.add('dp-enter');
     },

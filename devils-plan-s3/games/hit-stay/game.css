@@ -1,0 +1,581 @@
+/* ==========================================================================
+ * HIT, STAY (要牌或停牌 / 힛, 스테이) — High-Stakes Semifinal Casino UI
+ * Dual-Theme: Dark Obsidian Casino Velvet & Light Porcelain Private Salon
+ * GPU-composited Apple-grade motion (unified --dp-ease-* / --dp-dur-*)
+ * ========================================================================== */
+
+:root,
+:root[data-theme="dark"] {
+  --hs-felt-bg: radial-gradient(ellipse 72% 66% at 50% 45%, rgba(22, 34, 32, 0.92) 0%, rgba(10, 14, 20, 0.96) 66%, rgba(6, 8, 12, 0.99) 100%);
+  --hs-seat-bg: linear-gradient(160deg, rgba(20, 24, 36, 0.94), rgba(10, 12, 20, 0.96));
+  --hs-seat-fold-bg: rgba(14, 16, 24, 0.56);
+  --hs-pot-bg: linear-gradient(155deg, rgba(30, 24, 14, 0.94), rgba(14, 12, 10, 0.98));
+  --hs-win: #34d399;
+  --hs-win-soft: rgba(16, 185, 129, 0.16);
+  --hs-win-border: rgba(16, 185, 129, 0.45);
+  --hs-bust: #fb7185;
+  --hs-bust-soft: rgba(239, 68, 68, 0.16);
+  --hs-bust-border: rgba(239, 68, 68, 0.52);
+  --hs-save: #38bdf8;
+  --hs-warn: #fbbf24;
+  --hs-card-back-bg:
+    repeating-linear-gradient(45deg, rgba(212, 175, 106, 0.08) 0px, rgba(212, 175, 106, 0.08) 2px, transparent 2px, transparent 8px),
+    linear-gradient(155deg, #1b2032, #090b12);
+  --hs-bar-track: rgba(255, 255, 255, 0.09);
+}
+
+:root[data-theme="light"] {
+  --hs-felt-bg: radial-gradient(ellipse 72% 66% at 50% 45%, #f5f2e9 0%, #eae5d8 66%, #e0dacb 100%);
+  --hs-seat-bg: linear-gradient(160deg, #ffffff, #f7f4ed);
+  --hs-seat-fold-bg: rgba(240, 237, 230, 0.65);
+  --hs-pot-bg: linear-gradient(155deg, #fffdf7, #f5eedd);
+  --hs-win: #047857;
+  --hs-win-soft: rgba(4, 120, 87, 0.11);
+  --hs-win-border: rgba(4, 120, 87, 0.40);
+  --hs-bust: #be123c;
+  --hs-bust-soft: rgba(190, 18, 60, 0.10);
+  --hs-bust-border: rgba(190, 18, 60, 0.42);
+  --hs-save: #0284c7;
+  --hs-warn: #92400e;
+  --hs-card-back-bg:
+    repeating-linear-gradient(45deg, rgba(154, 110, 31, 0.09) 0px, rgba(154, 110, 31, 0.09) 2px, transparent 2px, transparent 8px),
+    linear-gradient(155deg, #2b3144, #181c28);
+  --hs-bar-track: rgba(20, 23, 31, 0.10);
+}
+
+.hs-body {
+  background:
+    radial-gradient(ellipse 76% 45% at 50% -10%, var(--dp-ambient-top), transparent 65%),
+    radial-gradient(ellipse 56% 44% at 86% 88%, var(--dp-ambient-br), transparent 62%),
+    radial-gradient(ellipse 50% 42% at 14% 84%, var(--dp-ambient-bl), transparent 62%),
+    var(--dp-bg-void);
+}
+
+.hs-arena {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding-bottom: 20px;
+}
+
+/* ---------- Top Semifinal Casino Telemetry ---------- */
+.hs-header-strip {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 1fr;
+  gap: 12px;
+}
+
+.hs-card-box {
+  padding: 12px 15px;
+  border-radius: 13px;
+  min-height: 102px;
+  background: var(--dp-surface-card);
+  border: 1px solid var(--dp-border);
+  box-shadow: var(--dp-shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.hs-kicker {
+  font-family: var(--dp-font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dp-ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hs-phase-title {
+  font-family: var(--dp-font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--dp-brass-bright);
+}
+
+.hs-phase-sub {
+  font-size: 12.5px;
+  color: var(--dp-ink-muted);
+}
+
+.hs-deck-bar {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--hs-bar-track);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.hs-deck-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--dp-brass), var(--hs-save));
+  transform-origin: left center;
+  transform: scaleX(1);
+  transition: transform var(--dp-dur-sheet) var(--dp-ease-out);
+  will-change: transform;
+}
+
+/* ---------- Main Casino Table Stage ---------- */
+.hs-table-felt {
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--hs-felt-bg);
+  border: 1px solid var(--dp-border-strong);
+  box-shadow: var(--dp-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---------- Center Stage: 8-Sided Brass Limit Die + Central Chip Pot ---------- */
+.hs-center-stage {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--hs-pot-bg);
+  border: 1px solid var(--dp-border-strong);
+  box-shadow: var(--dp-shadow-card);
+}
+
+.hs-die-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hs-die-svg {
+  width: 72px;
+  height: 72px;
+  display: block;
+  flex-shrink: 0;
+  transition: transform 440ms var(--dp-ease-out);
+  will-change: transform;
+}
+
+.hs-limit-num {
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--hs-bust);
+}
+
+.hs-pot-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.hs-pot-val {
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--dp-brass-bright);
+  line-height: 1.05;
+}
+
+.hs-pot-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  color: var(--dp-ink-muted);
+}
+
+.hs-deck-weights {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  color: var(--dp-ink-muted);
+}
+
+.hs-weight-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 240px;
+}
+
+.hs-weight-pill {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--dp-surface-row);
+  border: 1px solid var(--dp-border-subtle);
+}
+
+.hs-weight-pill.is-save {
+  color: var(--hs-save);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+/* ---------- Contestant Seats Grid ---------- */
+.hs-seats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+  gap: 12px;
+}
+
+.hs-seat-card {
+  position: relative;
+  padding: 12px 14px;
+  min-height: 176px;
+  border-radius: 14px;
+  background: var(--hs-seat-bg);
+  border: 1px solid var(--dp-border-subtle);
+  box-shadow: var(--dp-shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  transition: border-color var(--dp-dur-fast) var(--dp-ease-apple),
+    opacity var(--dp-dur-base) var(--dp-ease-apple);
+}
+
+.hs-seat-card.is-me {
+  border-color: var(--dp-cyan);
+}
+
+.hs-seat-card.is-turn {
+  border-color: var(--dp-brass-bright);
+}
+
+.hs-seat-card.is-winner {
+  border-color: var(--hs-win);
+  background: var(--hs-win-soft);
+}
+
+.hs-seat-card.is-folded,
+.hs-seat-card.is-eliminated {
+  opacity: 0.56;
+  background: var(--hs-seat-fold-bg);
+}
+
+.hs-seat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hs-seat-name {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--dp-ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hs-chip-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--dp-brass-glow);
+  border: 1px solid var(--dp-border-strong);
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--dp-brass-bright);
+}
+
+.hs-seat-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  gap: 6px;
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  color: var(--dp-ink-muted);
+}
+
+/* ---------- Jumbo-Index 3D Flipping Cards ---------- */
+.hs-hand-row {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 7px;
+  height: 90px;
+  padding: 4px 0;
+  align-items: center;
+  scrollbar-width: thin;
+}
+
+.hs-card {
+  width: 58px;
+  height: 82px;
+  perspective: 900px;
+  position: relative;
+  flex-shrink: 0;
+  border: none;
+  padding: 0;
+  background: transparent;
+}
+
+.hs-card.is-pickable {
+  cursor: pointer;
+}
+
+.hs-card.is-pickable:hover .hs-card-inner {
+  transform: translate3d(0, -5px, 0);
+}
+
+.hs-card.is-pickable:active .hs-card-inner {
+  transform: scale(0.95);
+  transition-duration: var(--dp-dur-instant);
+}
+
+.hs-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform var(--dp-dur-flip) var(--dp-ease-apple);
+  will-change: transform;
+}
+
+.hs-card.is-face-down .hs-card-inner {
+  transform: rotateY(180deg);
+}
+
+.hs-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 4px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+}
+
+.hs-card-front {
+  background: linear-gradient(165deg, #ffffff 0%, #f4efe3 100%);
+  border: 1.5px solid #c9a65a;
+  color: #14171f;
+}
+
+.hs-card-front.is-save {
+  background: linear-gradient(165deg, #0c2640 0%, #071729 100%);
+  border: 1.5px solid #38bdf8;
+  color: #bae6fd;
+}
+
+.hs-card-front.is-hole-own {
+  border-style: dashed;
+}
+
+.hs-card-back {
+  transform: rotateY(180deg);
+  background: var(--hs-card-back-bg);
+  border: 1px solid var(--dp-border-strong);
+  justify-content: center;
+  color: #e6c67c;
+  font-size: 18px;
+}
+
+.hs-card-num {
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.hs-card-tag {
+  font-family: var(--dp-font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.hs-card-corner {
+  align-self: flex-start;
+  font-family: var(--dp-font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ---------- Action Dock & Showdown Banner ---------- */
+.hs-action-dock {
+  padding: 15px 18px;
+  min-height: 148px;
+  border-radius: 15px;
+  background: var(--dp-surface-card);
+  border: 1px solid var(--dp-border-strong);
+  box-shadow: var(--dp-shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 11px;
+}
+
+.hs-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.hs-raise-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: var(--dp-surface-row);
+  border: 1px solid var(--dp-border);
+}
+
+.hs-chip-btn {
+  min-width: 40px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--dp-surface-btn);
+  border: 1px solid var(--dp-border);
+  color: var(--dp-ink);
+  transition: transform var(--dp-dur-instant) var(--dp-ease-apple),
+    border-color var(--dp-dur-fast) var(--dp-ease-apple),
+    background-color var(--dp-dur-fast) var(--dp-ease-apple);
+}
+
+.hs-chip-btn:hover:not(:disabled) {
+  border-color: var(--dp-brass-bright);
+  background: var(--dp-surface-btn-hover);
+}
+
+.hs-chip-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.hs-bluff-callout {
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--hs-bust-soft);
+  border: 1px solid var(--hs-bust-border);
+  color: var(--hs-bust);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.hs-showdown-banner {
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: var(--dp-surface-modal);
+  border: 1px solid var(--dp-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  animation: hsSlideIn var(--dp-dur-sheet) var(--dp-ease-out);
+}
+
+@keyframes hsSlideIn {
+  from { opacity: 0; transform: translate3d(0, -6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.hs-log-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  align-items: center;
+  min-height: 28px;
+  gap: 6px;
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  scrollbar-width: thin;
+}
+
+.hs-log-pill {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--dp-surface-row);
+  border: 1px solid var(--dp-border-subtle);
+  color: var(--dp-ink-muted);
+}
+
+/* ---------- Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hs-showdown-banner {
+    animation: none;
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .hs-header-strip {
+    grid-template-columns: 1fr;
+  }
+  .hs-center-stage {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .hs-deck-weights {
+    align-items: center;
+  }
+  .hs-weight-pills {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .hs-table-felt {
+    padding: 12px;
+  }
+  .hs-card {
+    width: 50px;
+    height: 72px;
+  }
+  .hs-card-num {
+    font-size: 22px;
+  }
+}

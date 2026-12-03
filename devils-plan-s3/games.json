@@ -2,7 +2,7 @@
   "season": "The Devil's Plan Season 3: Dead Again",
   "seasonZh": "魔鬼的计谋 第三季：死亡重启",
   "seasonKo": "데블스 플랜: 데드 어게인",
-  "updatedAt": "2026-11-24",
+  "updatedAt": "2026-12-03",
   "games": [
     {
       "slug": "either-or",
@@ -306,6 +306,134 @@
       "duration": "8–15 min",
       "accent": "#a78bfa",
       "icon": "vault",
+      "status": "playable"
+    },
+    {
+      "slug": "hidden-word",
+      "episode": "EP 11 · DAY 5",
+      "category": "MAIN MATCH",
+      "space": "studio",
+      "title": { "zh": "隐藏词语", "en": "Hidden Word", "ko": "히든 워드" },
+      "tagline": {
+        "zh": "2 轮语义相似度博弈！出题者给出 ≤10 个名词提示，AI 实时测算 0–100% 相似度（≥95% 立即终止），其余玩家 5 分钟抢猜并可用碎片追加猜测。",
+        "en": "2-round semantic deduction: host gives up to 10 noun hints with live 0–100% AI similarity (≥95% halts immediately) while rivals race to guess."
+      },
+      "players": { "min": 2, "max": 8, "recommended": 6 },
+      "duration": "15–22 min",
+      "accent": "#d4af6a",
+      "icon": "radar",
+      "status": "playable"
+    },
+    {
+      "slug": "tower-of-equations",
+      "episode": "EP 11–12 · DAY 5",
+      "category": "PRISON MATCH",
+      "space": "prison",
+      "title": { "zh": "等式之塔", "en": "Tower of Equations", "ko": "수식의 탑" },
+      "tagline": {
+        "zh": "16 块纯数字与运算砖分置 4 柱！纯心算抢铃竞报最少步数（可抽顶段整体翻转），顶层纯数字按先乘除后加减精准拼出目标数与目标层高。",
+        "en": "16 number & operator blocks across 4 towers: bid minimum moves (with top-stack flip!), then build the exact target height & equation value to 7 pts."
+      },
+      "players": { "min": 1, "max": 4, "recommended": 4 },
+      "duration": "12–20 min",
+      "accent": "#dc3545",
+      "icon": "tower",
+      "status": "playable"
+    },
+    {
+      "slug": "point-gomoku",
+      "episode": "EP 12 · EXILE FINALE",
+      "category": "EXILE MATCH",
+      "space": "exile",
+      "title": { "zh": "点数五子棋", "en": "Point Gomoku", "ko": "포인트 오목" },
+      "tagline": {
+        "zh": "流放地终局复活战：19×19 棋盘交替圈定直线 3 连空位，暗投每回合 10 点+折半结转点数争夺落子权（平点归后手），先连五子重返主赛！",
+        "en": "Final Exile revival duel on a 19×19 board: draft 3 consecutive points, secret-bid 10 + half-carryover points for placement (ties go to 2nd player) to 5-in-a-row."
+      },
+      "players": { "min": 2, "max": 2, "recommended": 2 },
+      "duration": "10–18 min",
+      "accent": "#f59e0b",
+      "icon": "gomoku",
+      "status": "playable"
+    },
+    {
+      "slug": "hit-stay",
+      "episode": "EP 12–13 · DAY 6",
+      "category": "MAIN MATCH",
+      "space": "studio",
+      "title": { "zh": "要牌或停牌", "en": "HIT, STAY", "ko": "힛, 스테이" },
+      "tagline": {
+        "zh": "Day 6 碎片清零决战！掷 8 面骰（5–12）定上限，35 张加权牌（含 -1）发 3 暗亮 1，两轮加注穿插 Hit/Stay 爆牌诈唬，最接近上限者通吃底池。",
+        "en": "Day 6 Piece-liquidation poker: roll d8 (5–12) target cap across 35 weighted cards (incl. -1), survive two betting rounds with Hit/Stay bust bluffs."
+      },
+      "players": { "min": 2, "max": 6, "recommended": 5 },
+      "duration": "15–25 min",
+      "accent": "#d4af6a",
+      "icon": "blackjack",
+      "status": "playable"
+    },
+    {
+      "slug": "gradation",
+      "episode": "EP 13 · DAY 6",
+      "category": "PRISON MATCH",
+      "space": "prison",
+      "title": { "zh": "渐变色阶", "en": "Gradation", "ko": "그라데이션" },
+      "tagline": {
+        "zh": "7 只对称灰阶渐变盒与 0–9 数字块，秘密装入须满足左→右非递减且总和 ≤30！7 轮仅凭盒色心理博弈比大小，大者得分并握下轮先手。",
+        "en": "Pack 7 symmetric grayscale boxes in non-decreasing order summing ≤30; duel across 7 rounds revealing only box shade before the blind clash."
+      },
+      "players": { "min": 2, "max": 3, "recommended": 2 },
+      "duration": "8–15 min",
+      "accent": "#dc3545",
+      "icon": "gradient",
+      "status": "playable"
+    },
+    {
+      "slug": "card-janggi",
+      "episode": "EP 14 · FINAL R1",
+      "category": "FINAL",
+      "space": "final",
+      "title": { "zh": "卡牌将棋", "en": "Card Janggi", "ko": "카드 장기" },
+      "tagline": {
+        "zh": "总决赛首局：5×6 棋盘 1 王 3 卒，将鼠/马/狒狒/象/长颈鹿 5 张行棋卡暗排预约序列（5 张 vs 4 张错位节奏），强制翻牌走子斩杀敌王或占领王座。",
+        "en": "Grand Finale R1: 5×6 chess with 1 King & 3 Pawns. Program 5 animal movement cards in secret queues (5 vs 4 staggered rhythm) to capture or invade the throne."
+      },
+      "players": { "min": 2, "max": 2, "recommended": 2 },
+      "duration": "10–18 min",
+      "accent": "#f0c451",
+      "icon": "crown",
+      "status": "playable"
+    },
+    {
+      "slug": "color-link",
+      "episode": "EP 14 · FINAL R2",
+      "category": "FINAL",
+      "space": "final",
+      "title": { "zh": "色彩连线", "en": "Color Link", "ko": "컬러 링크" },
+      "tagline": {
+        "zh": "总决赛次局：14 色 28 枚棋子在多变障碍盘上轮流落 2 枚异色子，全盘同色对必须始终保持互不交叉的正交路径且每路 ≥6 格，封死对手即胜！",
+        "en": "Grand Finale R2: place 2 distinct-color stones per turn across 14 pairs while maintaining non-crossing orthogonal paths of length ≥6 for every color."
+      },
+      "players": { "min": 2, "max": 2, "recommended": 2 },
+      "duration": "12–20 min",
+      "accent": "#f0c451",
+      "icon": "link",
+      "status": "playable"
+    },
+    {
+      "slug": "formula-traffic-light",
+      "episode": "EP 14 · FINAL R3",
+      "category": "FINAL",
+      "space": "final",
+      "title": { "zh": "等式红绿灯", "en": "Formula Traffic Light", "ko": "수식 신호등" },
+      "tagline": {
+        "zh": "总决赛冠军决胜局！双人同步 9 格数学 Wordle（含幂运算 ^ 名场面 9^0=1），各自暗设合法等式，凭绿/黄/红信号灯反馈率先全 9 绿登顶冠军！",
+        "en": "Grand Finale R3 Championship Decider: head-to-head 9-slot math Wordle with exponentiation (9^0=1). Decode emerald/amber/crimson clues to hit 9/9 green first!"
+      },
+      "players": { "min": 1, "max": 2, "recommended": 2 },
+      "duration": "8–15 min",
+      "accent": "#f0c451",
+      "icon": "traffic",
       "status": "playable"
     }
   ]

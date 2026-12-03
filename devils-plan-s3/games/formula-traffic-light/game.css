@@ -1,0 +1,547 @@
+/* ==========================================================================
+ * Formula Traffic Light (等式红绿灯 / 수식 신호등 — Ep 14 Grand Finale R3)
+ * Championship Mathematical Wordle · Staggered 3D Tile Flips · Dual-Theme
+ * Pure GPU-Composited Motion · Zero Layout/Paint Thrash
+ * ========================================================================== */
+
+:root,
+:root[data-theme="dark"] {
+  --ftl-tower-bg:
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 106, 0.14), transparent 60%),
+    linear-gradient(165deg, #121520 0%, #090b12 100%);
+  --ftl-tile-front: linear-gradient(180deg, #1e2334 0%, #131622 100%);
+  --ftl-tile-active-bg: rgba(212, 175, 106, 0.14);
+  --ftl-green-bg: linear-gradient(155deg, #10b981, #047857);
+  --ftl-green-border: #34d399;
+  --ftl-green-ink: #ffffff;
+  --ftl-yellow-bg: linear-gradient(155deg, #f59e0b, #b45309);
+  --ftl-yellow-border: #fcd34d;
+  --ftl-yellow-ink: #ffffff;
+  --ftl-red-bg: linear-gradient(155deg, #b91c1c, #7f1d1d);
+  --ftl-red-border: #f87171;
+  --ftl-red-ink: #fee2e2;
+  --ftl-key-bg: linear-gradient(180deg, #252b3e 0%, #171b29 100%);
+  --ftl-key-op-bg: linear-gradient(180deg, #32281c 0%, #1c1712 100%);
+  --ftl-valid-bg: rgba(16, 185, 129, 0.14);
+  --ftl-valid-ink: #6ee7b7;
+  --ftl-err-bg: rgba(220, 38, 38, 0.18);
+  --ftl-err-ink: #fca5a5;
+}
+
+:root[data-theme="light"] {
+  --ftl-tower-bg:
+    radial-gradient(circle at 50% 0%, rgba(180, 134, 48, 0.09), transparent 60%),
+    linear-gradient(165deg, #ffffff 0%, #f4f1ea 100%);
+  --ftl-tile-front: linear-gradient(180deg, #ffffff 0%, #f1ede4 100%);
+  --ftl-tile-active-bg: rgba(154, 110, 31, 0.10);
+  --ftl-green-bg: linear-gradient(155deg, #15803d, #166534);
+  --ftl-green-border: #15803d;
+  --ftl-green-ink: #ffffff;
+  --ftl-yellow-bg: linear-gradient(155deg, #d97706, #b45309);
+  --ftl-yellow-border: #b45309;
+  --ftl-yellow-ink: #ffffff;
+  --ftl-red-bg: linear-gradient(155deg, #be123c, #9f1239);
+  --ftl-red-border: #be123c;
+  --ftl-red-ink: #ffffff;
+  --ftl-key-bg: linear-gradient(180deg, #ffffff 0%, #eee9de 100%);
+  --ftl-key-op-bg: linear-gradient(180deg, #fef3c7 0%, #f3e4be 100%);
+  --ftl-valid-bg: #dcfce7;
+  --ftl-valid-ink: #166534;
+  --ftl-err-bg: #fee2e2;
+  --ftl-err-ink: #991b1b;
+}
+
+.ftl-body {
+  background-color: var(--dp-bg-void);
+}
+
+.ftl-root {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ==========================================================================
+ * CHAMPIONSHIP HEADER
+ * ========================================================================== */
+
+.ftl-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--dp-border);
+  background: var(--dp-surface-card);
+  box-shadow: var(--dp-shadow-card);
+}
+
+.ftl-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ftl-traffic-icon {
+  display: inline-flex;
+  gap: 4px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--dp-border-strong);
+  background: var(--dp-bg-slate);
+}
+
+.ftl-lamp {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.ftl-lamp.g { background: #10b981; }
+.ftl-lamp.y { background: #f59e0b; }
+.ftl-lamp.r { background: #ef4444; }
+
+.ftl-title-wrap h2 {
+  font-family: var(--dp-font-display);
+  font-size: 17px;
+  margin: 0;
+  color: var(--dp-brass-bright);
+  letter-spacing: 0.04em;
+}
+
+.ftl-title-wrap p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--dp-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ftl-round-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--dp-border-strong);
+  background: var(--dp-brass-glow);
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--dp-brass-bright);
+}
+
+/* ==========================================================================
+ * SPLIT ARENA: GUESS TOWER + OPPONENT RADAR
+ * ========================================================================== */
+
+.ftl-arena {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(290px, 0.7fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.ftl-arena.is-solo {
+  grid-template-columns: minmax(0, 740px);
+  justify-content: center;
+}
+
+.ftl-tower-card {
+  border-radius: 20px;
+  border: 1px solid var(--dp-border-strong);
+  background: var(--ftl-tower-bg);
+  padding: 16px;
+  box-shadow: var(--dp-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ftl-board-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ftl-row {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* 3D Flipping Mathematical Wordle Tile (380ms --dp-ease-apple) */
+.ftl-tile {
+  aspect-ratio: 1 / 1.08;
+  perspective: 720px;
+  position: relative;
+}
+
+.ftl-tile-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform var(--dp-dur-flip) var(--dp-ease-apple);
+}
+
+.ftl-tile.is-revealed .ftl-tile-inner {
+  transform: rotateX(180deg);
+}
+
+.ftl-tile-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(16px, 2.4vw, 24px);
+  font-weight: 800;
+  user-select: none;
+}
+
+.ftl-tile-front {
+  background: var(--ftl-tile-front);
+  border: 1.5px solid var(--dp-border);
+  color: var(--dp-ink);
+  box-shadow: 0 2px 0 var(--dp-tile-edge);
+  transition:
+    border-color var(--dp-dur-fast) var(--dp-ease-apple),
+    background-color var(--dp-dur-fast) var(--dp-ease-apple),
+    transform var(--dp-dur-instant) var(--dp-ease-spring);
+}
+
+.ftl-tile.is-filled .ftl-tile-front {
+  border-color: var(--dp-border-strong);
+}
+
+.ftl-tile.is-cursor .ftl-tile-front {
+  border: 2px solid var(--dp-brass-bright);
+  background: var(--ftl-tile-active-bg);
+}
+
+.ftl-tile-back {
+  transform: rotateX(180deg);
+  border: 2px solid transparent;
+}
+
+.ftl-tile.is-green .ftl-tile-back {
+  background: var(--ftl-green-bg);
+  border-color: var(--ftl-green-border);
+  color: var(--ftl-green-ink);
+}
+
+.ftl-tile.is-yellow .ftl-tile-back {
+  background: var(--ftl-yellow-bg);
+  border-color: var(--ftl-yellow-border);
+  color: var(--ftl-yellow-ink);
+}
+
+.ftl-tile.is-red .ftl-tile-back {
+  background: var(--ftl-red-bg);
+  border-color: var(--ftl-red-border);
+  color: var(--ftl-red-ink);
+}
+
+/* Validation Status Pill */
+.ftl-status-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--dp-border);
+  background: var(--dp-surface-row);
+  font-size: 12.5px;
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--dp-ink-muted);
+}
+
+.ftl-status-pill.is-valid {
+  border-color: var(--dp-emerald);
+  background: var(--ftl-valid-bg);
+  color: var(--ftl-valid-ink);
+}
+
+.ftl-status-pill.is-error {
+  border-color: var(--dp-crimson);
+  background: var(--ftl-err-bg);
+  color: var(--ftl-err-ink);
+}
+
+/* ==========================================================================
+ * TACTILE 16-KEY MATHEMATICAL KEYPAD
+ * ========================================================================== */
+
+.ftl-keypad {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.ftl-key-row {
+  display: grid;
+  gap: 6px;
+}
+
+.ftl-key-row.is-digits {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+.ftl-key-row.is-ops {
+  grid-template-columns: repeat(6, minmax(0, 1fr)) 1.35fr 1.85fr;
+}
+
+.ftl-key {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1.5px solid var(--dp-border);
+  background: var(--ftl-key-bg);
+  box-shadow: 0 2px 0 var(--dp-tile-edge);
+  color: var(--dp-ink);
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform var(--dp-dur-instant) var(--dp-ease-out),
+    border-color var(--dp-dur-fast) var(--dp-ease-apple),
+    background-color var(--dp-dur-fast) var(--dp-ease-apple),
+    color var(--dp-dur-fast) var(--dp-ease-apple);
+}
+
+.ftl-key:hover:not(:disabled) {
+  border-color: var(--dp-brass-bright);
+  transform: translate3d(0, -1px, 0);
+}
+
+.ftl-key:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.ftl-key.is-op {
+  background: var(--ftl-key-op-bg);
+  color: var(--dp-brass-bright);
+}
+
+.ftl-key.is-green {
+  background: var(--ftl-green-bg);
+  border-color: var(--ftl-green-border);
+  color: var(--ftl-green-ink);
+}
+
+.ftl-key.is-yellow {
+  background: var(--ftl-yellow-bg);
+  border-color: var(--ftl-yellow-border);
+  color: var(--ftl-yellow-ink);
+}
+
+.ftl-key.is-red {
+  background: var(--ftl-red-bg);
+  border-color: var(--ftl-red-border);
+  color: var(--ftl-red-ink);
+  opacity: 0.62;
+}
+
+.ftl-key.is-submit {
+  background: linear-gradient(135deg, var(--dp-brass), var(--dp-brass-dim));
+  border-color: var(--dp-brass-bright);
+  color: #141008;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+:root[data-theme="light"] .ftl-key.is-submit {
+  background: linear-gradient(135deg, #9a6e1f, #7a5410);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+ * RIGHT PANEL: SECRET EQUATION CARD + OPPONENT TRAFFIC-LIGHT RADAR
+ * ========================================================================== */
+
+.ftl-side-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ftl-card {
+  border-radius: 16px;
+  border: 1px solid var(--dp-border);
+  background: var(--dp-surface-card);
+  padding: 14px 16px;
+  box-shadow: var(--dp-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ftl-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dp-brass);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ftl-secret-display {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.ftl-mini-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  border: 1px solid var(--dp-border-strong);
+  background: var(--dp-surface-tile);
+  display: grid;
+  place-items: center;
+  font-family: var(--dp-font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dp-brass-bright);
+}
+
+.ftl-radar-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ftl-radar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ftl-radar-leds {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+  flex: 1;
+}
+
+.ftl-led {
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid var(--dp-border-subtle);
+  background: var(--dp-surface-row);
+}
+
+.ftl-led.is-green {
+  background: #10b981;
+  border-color: #34d399;
+}
+
+.ftl-led.is-yellow {
+  background: #f59e0b;
+  border-color: #fcd34d;
+}
+
+.ftl-led.is-red {
+  background: #dc2626;
+  border-color: #f87171;
+}
+
+.ftl-radar-score {
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--dp-ink-muted);
+  min-width: 34px;
+  text-align: right;
+}
+
+.ftl-progress-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--dp-border-subtle);
+  overflow: hidden;
+}
+
+.ftl-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #34d399);
+  transform-origin: left center;
+  transition: transform var(--dp-dur-base) var(--dp-ease-out);
+}
+
+/* Setup Secret Composer */
+.ftl-setup-hero {
+  max-width: 740px;
+  margin: 0 auto;
+  width: 100%;
+  border-radius: 20px;
+  border: 1px solid var(--dp-border-strong);
+  background: var(--ftl-tower-bg);
+  padding: 22px 20px;
+  box-shadow: var(--dp-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ==========================================================================
+ * REDUCED MOTION & RESPONSIVE
+ * ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .ftl-tile-inner {
+    transition-duration: var(--dp-dur-fast);
+  }
+}
+
+@media (max-width: 960px) {
+  .ftl-arena {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .ftl-tower-card,
+  .ftl-setup-hero {
+    padding: 12px 10px;
+  }
+
+  .ftl-row {
+    gap: 4px;
+  }
+
+  .ftl-key-row.is-digits {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .ftl-key-row.is-ops {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .ftl-key {
+    min-height: 40px;
+    font-size: 15px;
+  }
+}

@@ -217,10 +217,11 @@ function formatInline(text) {
 
 function categoryBadgeClass(category) {
   const c = String(category || '').toUpperCase();
+  if (c.includes('FINAL')) return 'dp-badge dp-badge-final';
   if (c.includes('PRISON') || c.includes('DEATH')) return 'dp-badge dp-badge-crimson';
   if (c.includes('EXILE')) return 'dp-badge dp-badge-amber';
   if (c.includes('MINI')) return 'dp-badge dp-badge-cyan';
-  if (c.includes('HIDDEN') || c.includes('FINAL')) return 'dp-badge dp-badge-violet';
+  if (c.includes('HIDDEN')) return 'dp-badge dp-badge-violet';
   return 'dp-badge';
 }
 

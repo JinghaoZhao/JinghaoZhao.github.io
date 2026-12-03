@@ -1,0 +1,597 @@
+/* ==========================================================================
+ * Hidden Word (隐藏词语 / 히든 워드) — Cyber-Intelligence Semantic Radar UI
+ * Dual-Theme: Dark Obsidian Intelligence Lab & Light Porcelain Studio
+ * GPU-composited Apple-grade motion (unified --dp-ease-* / --dp-dur-*)
+ * ========================================================================== */
+
+:root,
+:root[data-theme="dark"] {
+  --hw-cold: #38bdf8;
+  --hw-warm: #f59e0b;
+  --hw-hot: #f97316;
+  --hw-overload: #ef4444;
+  --hw-match: #34d399;
+  --hw-match-soft: rgba(16, 185, 129, 0.16);
+  --hw-match-border: rgba(16, 185, 129, 0.45);
+  --hw-overload-soft: rgba(239, 68, 68, 0.16);
+  --hw-overload-border: rgba(239, 68, 68, 0.52);
+  --hw-gauge-track: rgba(255, 255, 255, 0.09);
+  --hw-chip-bg: rgba(18, 24, 38, 0.85);
+  --hw-chip-hover: rgba(28, 36, 56, 0.96);
+  --hw-envelope-bg: linear-gradient(155deg, rgba(24, 29, 46, 0.94), rgba(11, 14, 24, 0.98));
+  --hw-bar-track: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="light"] {
+  --hw-cold: #0284c7;
+  --hw-warm: #b45309;
+  --hw-hot: #c2410c;
+  --hw-overload: #be123c;
+  --hw-match: #047857;
+  --hw-match-soft: rgba(4, 120, 87, 0.11);
+  --hw-match-border: rgba(4, 120, 87, 0.38);
+  --hw-overload-soft: rgba(190, 18, 60, 0.09);
+  --hw-overload-border: rgba(190, 18, 60, 0.42);
+  --hw-gauge-track: rgba(20, 23, 31, 0.10);
+  --hw-chip-bg: #ffffff;
+  --hw-chip-hover: #f5f2ea;
+  --hw-envelope-bg: linear-gradient(155deg, #ffffff, #f6f3ec);
+  --hw-bar-track: rgba(20, 23, 31, 0.09);
+}
+
+.hw-body {
+  background:
+    radial-gradient(ellipse 74% 46% at 50% -10%, var(--dp-ambient-bl), transparent 65%),
+    radial-gradient(ellipse 56% 42% at 88% 88%, var(--dp-ambient-br), transparent 62%),
+    radial-gradient(ellipse 48% 40% at 12% 85%, var(--dp-ambient-top), transparent 62%),
+    var(--dp-bg-void);
+}
+
+.hw-lab {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding-bottom: 20px;
+}
+
+/* ---------- Top Intelligence Telemetry Strip ---------- */
+.hw-top-bar {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 12px;
+}
+
+.hw-stat-card {
+  padding: 12px 15px;
+  border-radius: 13px;
+  background: var(--dp-surface-card);
+  border: 1px solid var(--dp-border);
+  box-shadow: var(--dp-shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.hw-stat-label {
+  font-size: 10.5px;
+  font-family: var(--dp-font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dp-ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hw-stat-title {
+  font-family: var(--dp-font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--dp-brass-bright);
+}
+
+.hw-stat-sub {
+  font-size: 12.5px;
+  color: var(--dp-ink-muted);
+}
+
+.hw-standings-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.hw-player-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--dp-surface-card);
+  border: 1px solid var(--dp-border-subtle);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--dp-dur-fast) var(--dp-ease-apple),
+    background-color var(--dp-dur-fast) var(--dp-ease-apple);
+}
+
+.hw-player-pill.is-host {
+  border-color: var(--dp-brass-bright);
+  background: var(--dp-brass-glow);
+}
+
+.hw-player-pill.is-locked {
+  border-color: var(--hw-match-border);
+}
+
+.hw-player-score {
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--dp-brass-bright);
+}
+
+/* ---------- Main 2-Column Cyber Radar Workspace ---------- */
+.hw-main-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.95fr) minmax(0, 1.45fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.hw-panel {
+  padding: 16px;
+  border-radius: 15px;
+  background: var(--dp-surface-card);
+  border: 1px solid var(--dp-border);
+  box-shadow: var(--dp-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hw-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hw-panel-title {
+  font-size: 11.5px;
+  font-family: var(--dp-font-mono);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dp-brass);
+}
+
+/* ---------- Radial SVG Semantic Heat Gauge ---------- */
+.hw-gauge-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0 4px;
+}
+
+.hw-gauge-svg {
+  width: 248px;
+  height: 176px;
+  display: block;
+}
+
+.hw-gauge-bg {
+  fill: none;
+  stroke: var(--hw-gauge-track);
+  stroke-width: 15;
+  stroke-linecap: round;
+}
+
+.hw-gauge-arc {
+  fill: none;
+  stroke-width: 15;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--dp-dur-flip) var(--dp-ease-out),
+    stroke var(--dp-dur-base) var(--dp-ease-apple);
+}
+
+.hw-gauge-readout {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.hw-gauge-pct {
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--dp-ink);
+}
+
+.hw-gauge-zone {
+  font-family: var(--dp-font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.hw-overload-banner {
+  position: relative;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--hw-overload-soft);
+  border: 1px solid var(--hw-overload-border);
+  color: var(--hw-overload);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  animation: hwFadeSlide var(--dp-dur-base) var(--dp-ease-out);
+}
+
+@keyframes hwFadeSlide {
+  from { opacity: 0; transform: translate3d(0, -6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* ---------- Sonar-Sorted Clue List ---------- */
+.hw-clue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hw-clue-row {
+  position: relative;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--dp-surface-row);
+  border: 1px solid var(--dp-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color var(--dp-dur-fast) var(--dp-ease-apple);
+}
+
+.hw-clue-row.is-peak {
+  border-color: var(--dp-border-strong);
+}
+
+.hw-clue-row.is-overload {
+  background: var(--hw-overload-soft);
+  border-color: var(--hw-overload-border);
+}
+
+.hw-clue-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hw-clue-word {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--dp-ink);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.hw-clue-idx {
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--dp-surface-btn);
+  color: var(--dp-ink-muted);
+}
+
+.hw-clue-pct {
+  font-family: var(--dp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.hw-sim-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--hw-bar-track);
+  overflow: hidden;
+}
+
+.hw-sim-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform var(--dp-dur-sheet) var(--dp-ease-out);
+  will-change: transform;
+}
+
+/* ---------- Secret Envelope & Word Selection ---------- */
+.hw-envelope-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.hw-word-card {
+  padding: 14px 12px;
+  border-radius: 12px;
+  background: var(--hw-envelope-bg);
+  border: 1px solid var(--dp-border);
+  box-shadow: var(--dp-shadow-card);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform var(--dp-dur-fast) var(--dp-ease-out),
+    border-color var(--dp-dur-fast) var(--dp-ease-apple);
+}
+
+.hw-word-card:hover:not(:disabled) {
+  transform: translate3d(0, -2px, 0);
+  border-color: var(--dp-brass-bright);
+}
+
+.hw-word-card:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: var(--dp-dur-instant);
+}
+
+.hw-word-card.is-used {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.hw-word-main {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--dp-ink);
+}
+
+.hw-word-sub {
+  font-size: 11.5px;
+  color: var(--dp-ink-muted);
+}
+
+/* ---------- Secret Target Banner (Host Only) ---------- */
+.hw-secret-banner {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--dp-brass-glow);
+  border: 1px solid var(--dp-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- Input Forms & Quick-Pick Radar Chips ---------- */
+.hw-form-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.hw-form-row .dp-input {
+  flex: 1;
+}
+
+.hw-radar-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 185px;
+  overflow-y: auto;
+  padding: 2px 0;
+}
+
+.hw-radar-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--hw-chip-bg);
+  border: 1px solid var(--dp-border-subtle);
+  color: var(--dp-ink);
+  transition: transform var(--dp-dur-instant) var(--dp-ease-apple),
+    border-color var(--dp-dur-fast) var(--dp-ease-apple),
+    background-color var(--dp-dur-fast) var(--dp-ease-apple);
+}
+
+.hw-radar-chip:hover:not(:disabled) {
+  background: var(--hw-chip-hover);
+  border-color: var(--dp-border-strong);
+}
+
+.hw-radar-chip:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.hw-radar-chip.is-risky {
+  border-color: var(--hw-overload-border);
+  color: var(--hw-overload);
+}
+
+.hw-radar-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ---------- Guesser Lexicon Picker ---------- */
+.hw-cat-tabs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 2px;
+}
+
+.hw-cat-tab {
+  position: relative;
+  z-index: 1;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--dp-ink-muted);
+  border: 1px solid var(--dp-border-subtle);
+  transition: transform var(--dp-dur-instant) var(--dp-ease-apple),
+    color var(--dp-dur-fast) var(--dp-ease-apple),
+    border-color var(--dp-dur-fast) var(--dp-ease-apple);
+}
+
+.hw-cat-tab:hover { color: var(--dp-ink); }
+.hw-cat-tab:active { transform: scale(0.96); }
+.hw-cat-tab.is-active {
+  color: var(--dp-ink);
+  border-color: var(--dp-brass);
+}
+
+.hw-piece-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--dp-surface-row);
+  border: 1px solid var(--dp-border);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+/* ---------- Turn Reveal & Stamps ---------- */
+.hw-reveal-hero {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--dp-surface-modal);
+  border: 1px solid var(--dp-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  animation: hwFadeSlide var(--dp-dur-sheet) var(--dp-ease-out);
+}
+
+.hw-reveal-word {
+  font-family: var(--dp-font-display);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--dp-brass-bright);
+  line-height: 1.15;
+}
+
+.hw-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-family: var(--dp-font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1.5px solid currentColor;
+  animation: hwStampPop var(--dp-dur-base) var(--dp-ease-spring);
+}
+
+.hw-stamp.is-match {
+  color: var(--hw-match);
+  background: var(--hw-match-soft);
+}
+
+.hw-stamp.is-defended {
+  color: var(--dp-brass-bright);
+  background: var(--dp-brass-glow);
+}
+
+.hw-stamp.is-missed {
+  color: var(--hw-overload);
+  background: var(--hw-overload-soft);
+}
+
+@keyframes hwStampPop {
+  from { opacity: 0; transform: scale(1.18); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.hw-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 9px;
+}
+
+.hw-res-card {
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: var(--dp-surface-row);
+  border: 1px solid var(--dp-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hw-res-card.is-match {
+  border-color: var(--hw-match-border);
+  background: var(--hw-match-soft);
+}
+
+/* ---------- Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hw-overload-banner,
+  .hw-reveal-hero,
+  .hw-stamp {
+    animation: none;
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .hw-top-bar {
+    grid-template-columns: 1fr;
+  }
+  .hw-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .hw-form-row {
+    flex-direction: column;
+  }
+  .hw-gauge-svg {
+    width: 220px;
+    height: 158px;
+  }
+  .hw-gauge-pct {
+    font-size: 27px;
+  }
+}
