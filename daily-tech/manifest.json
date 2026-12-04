@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-04",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2221,6 +2221,29 @@
       "excerpt": "OpenAI 的性能工厂以持久任务状态、云端 Codex、独立反证审查及部署后验证串联故障处置，三个多月追踪逾 1700 次调查并确定逾 600 起根因。",
       "reading_minutes": 7,
       "source_link_note": "OpenAI Engineering 原文免费可读。"
+    },
+    {
+      "id": "2026-12-04-ai2-dr-tulu2-simulated-search",
+      "title": "40 亿参数的深度研究 Agent：Ai2 如何把训练搜索费用从 4548 美元降到 17.52 美元",
+      "source_title": "Introducing DR Tulu 2: An open deep research agent trained in diverse simulated environments",
+      "source_author": "Ai2",
+      "source_date": "2026-12-01",
+      "source_url": "https://allenai.org/blog/dr-tulu2",
+      "delivery_date": "2026-12-04",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-04-ai2-dr-tulu2-simulated-search.md",
+      "tags": [
+        "AI Agent",
+        "深度研究",
+        "强化学习",
+        "搜索",
+        "AI Infra"
+      ],
+      "excerpt": "Ai2 用离线搜索环境训练40亿参数的研究智能体，在同题对照实验中大幅降低搜索费用和等待时间，实网评测未出现模拟迁移差距，并在九项评测中领先所比较的开放研究智能体。",
+      "reading_minutes": 8,
+      "source_link_note": "Ai2 官网完整原文免费可读。",
+      "sequence": 106
     }
   ]
 }
