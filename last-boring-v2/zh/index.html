@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#060709" />
+  <meta name="description" content="赵敬浩 Jinghao Zhao — Google Cloud GCE Bare Metal 软件工程师，UCLA 计算机科学博士。三维空间交互作品集。" />
+  <title>赵敬浩 Jinghao Zhao — 告别平庸幻灯片</title>
+  <link rel="icon" href="../../images/favicon.svg" type="image/svg+xml" />
+  <link rel="alternate" hreflang="zh-CN" href="./" />
+  <link rel="alternate" hreflang="en" href="../en/" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;600;700&display=swap"
+  />
+
+  <style>
+    @font-face {
+      font-family: 'LB Raleway';
+      src: url('../../fonts/raleway.ttf') format('truetype');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'LB DM Sans';
+      src: url('../../fonts/dm-sans.ttf') format('truetype');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script>window.__LB_LANG__ = 'zh';</script>
+  <link rel="stylesheet" href="../src/spatial.css" />
+</head>
+<body class="lang-zh">
+  <div id="stage-root">
+    <div id="webgl-layer" aria-hidden="true"></div>
+    <div id="css3d-layer"></div>
+    <div id="whisper-chrome"></div>
+  </div>
+  <script type="module" src="../src/app.js"></script>
+</body>
+</html>
