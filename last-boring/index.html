@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en" data-lang="bi">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#050608" />
+    <title>
+      The Last Boring Portfolio — Jinghao Zhao (jz.) | Spatial Systems Flight
+    </title>
+    <meta
+      name="description"
+      content="An interactive 9-act WebGL spatial journey into the bare-metal cloud infrastructure, 5G &amp; SIM security research, and interactive systems craft of Jinghao Zhao (Google Cloud GCE Bare Metal · UCLA CS Ph.D.)."
+    />
+    <meta name="author" content="Jinghao Zhao" />
+    <link rel="canonical" href="https://zhaojinghao.com/last-boring/" />
+    <link rel="icon" href="../images/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="The Last Boring Portfolio — Jinghao Zhao (jz.)"
+    />
+    <meta
+      property="og:description"
+      content="Subverting the static paper resume into a 9-act 3D flight from bare-metal silicon to a 30,720-node planetary cloud horizon."
+    />
+    <meta property="og:url" content="https://zhaojinghao.com/last-boring/" />
+    <meta
+      property="og:image"
+      content="https://zhaojinghao.com/images/optimized/bio.webp"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link
+      rel="preload"
+      href="../fonts/dm-sans.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="../fonts/raleway.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./styles.css" />
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- WebGL2 Fullscreen Stage -->
+    <div id="webgl-stage" aria-hidden="true"></div>
+
+    <!-- Micro fracture flash at the instant of Act 0 shatter -->
+    <div id="shatter-flash" aria-hidden="true"></div>
+
+    <!-- ===================================================================
+         ACT 0: THE 1999 STERILE PAPER RESUME ILLUSION & SELF-EDITING GLITCH
+         =================================================================== -->
+    <section
+      id="act0-paper"
+      aria-label="1999 Academic Curriculum Vitae — Click or Scroll to Enter"
+    >
+      <div class="paper-top-sound-cue">
+        <span class="sound-dot" aria-hidden="true"></span>
+        <span>Click to Enter with Spatial Audio</span>
+        <span class="paper-zh-inline" data-zh>· 点击任意处开启空间声场潜入</span>
+      </div>
+
+      <div class="paper-sheet" id="paper-sheet">
+        <header class="paper-header">
+          <div class="paper-doc-id">
+            DOCUMENT ID: CV-JZ-1999.HTML &nbsp;//&nbsp; MIME: TEXT/HTML;
+            CHARSET=ISO-8859-1
+          </div>
+          <h1 class="paper-title">CURRICULUM VITAE &mdash; JINGHAO ZHAO</h1>
+          <p class="paper-contact">
+            Software Engineer, Google Cloud (GCE Bare Metal) &nbsp;|&nbsp; Ph.D.
+            Computer Science, UCLA &nbsp;|&nbsp; B.S. Electronic Engineering,
+            SJTU
+            <br />
+            Web:
+            <a
+              href="https://zhaojinghao.com/?stay=1"
+              target="_blank"
+              rel="noopener"
+              >https://zhaojinghao.com/</a
+            >
+            &nbsp;&middot;&nbsp;
+            <a
+              href="https://github.com/JinghaoZhao"
+              target="_blank"
+              rel="noopener"
+              >GitHub</a
+            >
+            &nbsp;&middot;&nbsp;
+            <a
+              href="https://scholar.google.com/citations?user=0JvRKBUAAAAJ"
+              target="_blank"
+              rel="noopener"
+              >Google Scholar</a
+            >
+            &nbsp;&middot;&nbsp;
+            <a
+              href="https://www.linkedin.com/in/jinghaozhao/"
+              target="_blank"
+              rel="noopener"
+              >LinkedIn</a
+            >
+            &nbsp;&middot;&nbsp;
+            <a
+              href="https://drive.google.com/file/d/1w_XJ42SjzV_rB1WRCMU-FlWVH3ZQ_RF9/view?usp=sharing"
+              target="_blank"
+              rel="noopener"
+              >Full CV [PDF]</a
+            >
+          </p>
+        </header>
+
+        <hr class="paper-hr" />
+
+        <div class="paper-body">
+          <div class="cv-strike-line" data-strike-idx="0">
+            <span class="cv-line-text">
+              <strong>1. EDUCATION:</strong> Ph.D. in Computer Science,
+              University of California, Los Angeles (UCLA, Advisor: Prof. Songwu
+              Lu); B.S. in Electronic Engineering, Shanghai Jiao Tong University
+              (SJTU).
+            </span>
+            <span class="cv-strike-bar" aria-hidden="true"></span>
+          </div>
+
+          <div class="cv-strike-line" data-strike-idx="1">
+            <span class="cv-line-text">
+              <strong>2. CURRENT POSITION:</strong> Software Engineer, Google
+              Cloud (GCE Bare Metal) &mdash; Dedicated physical cloud compute,
+              automated fleet lifecycle, and Google Cloud &times; CME Group
+              ultra-low-latency financial markets platform.
+            </span>
+            <span class="cv-strike-bar" aria-hidden="true"></span>
+          </div>
+
+          <div class="cv-strike-line" data-strike-idx="2">
+            <span class="cv-line-text">
+              <strong>3. RESEARCH AREAS:</strong> Networked Systems, 5G &amp;
+              Cellular Core Infrastructure, SIM / eSIM Hardware Security, Mobile
+              Edge &amp; Interactive VR Scheduling (12 Peer-Reviewed Papers:
+              ACM SIGCOMM, MobiCom, USENIX NSDI, IEEE/ACM TON, IEEE TMC).
+            </span>
+            <span class="cv-strike-bar" aria-hidden="true"></span>
+          </div>
+
+          <div class="cv-strike-line" data-strike-idx="3">
+            <span class="cv-line-text">
+              <strong>4. SELECTED SYSTEMS:</strong>
+              <span class="paper-fake-link">SEED (SIGCOMM &rsquo;22)</span>
+              &middot;
+              <span class="paper-fake-link">SecureSIM (MobiCom &rsquo;21)</span>
+              &middot;
+              <span class="paper-fake-link"
+                >Mobile VR Latency (NSDI &rsquo;21)</span
+              >
+              &middot;
+              <span class="paper-fake-link">Flora SDN Stack</span> &middot;
+              <span class="paper-fake-link">Sonica NB-IoT</span> &middot;
+              <span class="paper-fake-link"
+                >Acemap (2,208 Topics &middot; 19 Disciplines)</span
+              >.
+            </span>
+            <span class="cv-strike-bar" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <hr class="paper-hr" />
+
+        <footer class="paper-footer">
+          <span class="paper-enter-prompt"
+            >[Click anywhere or Scroll to Read]</span
+          >
+          <span class="paper-footer-right"
+            >Last modified: Thu, 31 Dec 1999 23:59:59 GMT</span
+          >
+        </footer>
+
+        <!-- Self-Editing Terminal Override -->
+        <div
+          id="act0-glitch-box"
+          class="act0-glitch-box"
+          aria-live="polite"
+          hidden
+        >
+          <div class="glitch-box-bar">
+            <span>KERNEL.INTERRUPT // OVERRIDING STATIC PAPER DOM</span>
+            <span>Z: +11.5 &rarr; -3100.0</span>
+          </div>
+          <div class="glitch-box-content">
+            <p class="glitch-en">
+              <span id="glitch-typed-en"></span><span class="glitch-cursor" aria-hidden="true">&#9608;</span>
+            </p>
+            <p class="glitch-zh" id="glitch-typed-zh" data-zh></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         DIEGETIC BRUTALIST SWISS HUD SHELL (OUTSIDE WEBGL BLOOM)
+         =================================================================== -->
+    <div id="hud-root" class="hud-root is-act0-veiled">
+      <!-- Subtle Swiss Optical Fiducials -->
+      <div class="hud-fiducials" aria-hidden="true">
+        <span class="fid fid-tl"></span>
+        <span class="fid fid-tr"></span>
+        <span class="fid fid-bl"></span>
+        <span class="fid fid-br"></span>
+      </div>
+
+      <!-- TOP TELEMETRY BAR -->
+      <header class="hud-topbar">
+        <div class="hud-top-left">
+          <a
+            href="https://zhaojinghao.com/?stay=1"
+            target="_blank"
+            rel="noopener"
+            class="hud-brand-pill"
+            title="Open Canonical Portfolio (zhaojinghao.com)"
+          >
+            <span class="brand-mark">jz.</span>
+            <span class="brand-slash">//</span>
+            <span class="brand-name">THE LAST BORING PORTFOLIO</span>
+            <span class="brand-ext" aria-hidden="true">&#8599;</span>
+          </a>
+
+          <div class="hud-act-badge" id="hud-act-badge">
+            <span class="act-badge-code" id="hud-act-code"
+              >ACT 00 / 09</span
+            >
+            <span class="act-badge-sep">&mdash;</span>
+            <span class="act-badge-en" id="hud-act-title-en"
+              >THE BAIT &amp; THE SHATTER</span
+            >
+            <span class="act-badge-zh" id="hud-act-title-zh" data-zh
+              >序幕 · 破壁坍缩</span
+            >
+          </div>
+
+          <button
+            type="button"
+            id="btn-lang"
+            class="hud-pill hud-lang-pill"
+            aria-label="Toggle Bilingual Chinese/English or Pure English HUD"
+          >
+            <span class="lang-opt is-active" data-lang-indicator="bi">中英</span>
+            <span class="lang-sep">/</span>
+            <span class="lang-opt" data-lang-indicator="en">EN</span>
+          </button>
+        </div>
+
+        <div class="hud-top-right">
+          <div class="hud-telemetry-strip" aria-label="Live Spatial Telemetry">
+            <div class="tel-cell hide-mobile">
+              <span class="tel-k">XYZ</span>
+              <span class="tel-v" id="tel-xyz">+00.0 +00.0 +0011.5</span>
+            </div>
+            <div class="tel-cell">
+              <span class="tel-k">SCALE</span>
+              <span class="tel-v tel-accent" id="tel-scale">1.0&times;</span>
+            </div>
+            <div class="tel-cell hide-compact">
+              <span class="tel-k">NODES</span>
+              <span class="tel-v" id="tel-nodes">12,000</span>
+            </div>
+            <div class="tel-cell hide-mobile">
+              <span class="tel-k">FPS</span>
+              <span class="tel-v" id="tel-fps">60</span>
+            </div>
+            <div class="tel-cell hide-mobile">
+              <span class="tel-k">UPTIME</span>
+              <span class="tel-v" id="tel-uptime">00:00.0</span>
+            </div>
+          </div>
+
+          <div class="hud-controls-cluster">
+            <button
+              type="button"
+              id="btn-auto"
+              class="hud-pill"
+              title="Toggle Director Auto-Play Flight [A]"
+            >
+              <span class="pill-key">[A]</span>
+              <span>AUTO</span>
+              <span class="pill-dot" id="dot-auto"></span>
+            </button>
+            <button
+              type="button"
+              id="btn-audio"
+              class="hud-pill"
+              title="Toggle Procedural Spatial Audio [M]"
+            >
+              <span class="pill-key">[M]</span>
+              <span id="label-audio">AUDIO</span>
+              <span class="pill-dot" id="dot-audio"></span>
+            </button>
+            <button
+              type="button"
+              id="btn-full"
+              class="hud-pill hide-mobile"
+              title="Toggle Fullscreen [F]"
+            >
+              <span class="pill-key">[F]</span>
+              <span>FULL</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ===============================================================
+           9-ACT SYNCHRONIZED EDITORIAL STAGE PANELS
+           =============================================================== -->
+      <main id="stage-panels" class="stage-panels">
+        <!-- ACT 0: Post-Shatter Ballistic Breach Telemetry -->
+        <section
+          class="act-panel act-panel-0"
+          data-act-panel="0"
+          aria-hidden="true"
+        >
+          <div class="swiss-micro-banner">
+            <span class="micro-tag">00 // BREACH IN PROGRESS</span>
+            <span class="micro-text">
+              DISSOLVING 1999 PAPER ARTIFACT &rarr; ENTERING BARE-METAL SILICON
+              SPACE
+            </span>
+            <span class="micro-zh" data-zh
+              >击碎静态履历假象 · 正在潜入三维裸金属底层空间</span
+            >
+          </div>
+        </section>
+
+        <!-- ACT 1: ORIGIN & FERRO-SILICON CORE (Left-Anchored Hero) -->
+        <section
+          class="act-panel act-panel-1"
+          data-act-panel="1"
+          aria-hidden="true"
+        >
+          <div class="swiss-card hero-card">
+            <div class="swiss-eyebrow">
+              <span class="eyebrow-code">ACT 01 // ORIGIN &amp; CORE</span>
+              <span class="eyebrow-zh" data-zh>第一幕 · 栈底与表层</span>
+            </div>
+            <h2 class="hero-name">
+              Jinghao Zhao<span class="hero-dot">.</span>
+            </h2>
+            <p class="hero-role-en" id="act1-role-en"></p>
+            <p class="hero-role-zh" id="act1-role-zh" data-zh></p>
+
+            <div class="swiss-rule"></div>
+
+            <p class="hero-manifesto-en" id="act1-manifesto-en"></p>
+            <p class="hero-manifesto-zh" id="act1-manifesto-zh" data-zh></p>
+            <p class="hero-sub-en" id="act1-sub-en"></p>
+            <p class="hero-sub-zh" id="act1-sub-zh" data-zh></p>
+
+            <div class="capability-tags" id="act1-capabilities"></div>
+
+            <div class="journey-grid" id="act1-journey"></div>
+          </div>
+        </section>
+
+        <!-- ACT 2: GCE BARE METAL & CME CASE STUDY (Right-Anchored Dossier) -->
+        <section
+          class="act-panel act-panel-2"
+          data-act-panel="2"
+          aria-hidden="true"
+        >
+          <div class="swiss-card baremetal-card">
+            <div class="swiss-eyebrow">
+              <span class="eyebrow-code" id="act2-platform"></span>
+              <span class="eyebrow-zh" data-zh>第二幕 · 专用物理云底座</span>
+            </div>
+            <h2 class="panel-headline" id="act2-headline-en"></h2>
+            <p class="panel-headline-zh" id="act2-headline-zh" data-zh></p>
+            <p class="panel-summary" id="act2-summary-en"></p>
+            <p class="panel-summary-zh" id="act2-summary-zh" data-zh></p>
+
+            <div class="pillars-list" id="act2-pillars"></div>
+
+            <div class="case-study-box" id="act2-casestudy"></div>
+          </div>
+        </section>
+
+        <!-- ACT 3: MONOLITHS I — CELLULAR & SIM SILICON (Bottom-Left Inspector) -->
+        <section
+          class="act-panel act-panel-3"
+          data-act-panel="3"
+          aria-hidden="true"
+        >
+          <div class="swiss-card monolith-card" id="monolith-card-act3">
+            <div class="monolith-card-top">
+              <div class="swiss-eyebrow">
+                <span class="eyebrow-code">ACT 03 // MONOLITHS I</span>
+                <span class="eyebrow-zh" data-zh>蜂窝与芯片安全基石</span>
+              </div>
+              <div
+                class="monolith-tabs"
+                id="act3-tabs"
+                role="tablist"
+                aria-label="Monoliths I Projects"
+              ></div>
+            </div>
+            <div id="act3-monolith-body" class="monolith-body"></div>
+          </div>
+        </section>
+
+        <!-- ACT 4: MONOLITHS II — LATENCY, CODE & KNOWLEDGE (Bottom-Left Inspector) -->
+        <section
+          class="act-panel act-panel-4"
+          data-act-panel="4"
+          aria-hidden="true"
+        >
+          <div class="swiss-card monolith-card" id="monolith-card-act4">
+            <div class="monolith-card-top">
+              <div class="swiss-eyebrow">
+                <span class="eyebrow-code">ACT 04 // MONOLITHS II</span>
+                <span class="eyebrow-zh" data-zh>低延迟、代码智能与学术星图</span>
+              </div>
+              <div
+                class="monolith-tabs"
+                id="act4-tabs"
+                role="tablist"
+                aria-label="Monoliths II Projects"
+              ></div>
+            </div>
+            <div id="act4-monolith-body" class="monolith-body"></div>
+          </div>
+        </section>
+
+        <!-- ACT 5: THE RESEARCH ARCHIVE RING (Left-Anchored 12-Pub Selector) -->
+        <section
+          class="act-panel act-panel-5"
+          data-act-panel="5"
+          aria-hidden="true"
+        >
+          <div class="swiss-card archive-card">
+            <div class="archive-header">
+              <div>
+                <div class="swiss-eyebrow">
+                  <span class="eyebrow-code"
+                    >ACT 05 // RESEARCH ARCHIVE RING</span
+                  >
+                  <span class="eyebrow-zh" data-zh>十二座顶会与期刊石碑环</span>
+                </div>
+                <h2 class="panel-headline panel-headline-sm">
+                  12 Peer-Reviewed Systems &amp; Security Papers
+                </h2>
+              </div>
+              <div
+                class="pub-filter-bar"
+                id="pub-filter-bar"
+                role="tablist"
+                aria-label="Filter Publications"
+              >
+                <button
+                  type="button"
+                  class="pub-filter-btn is-active"
+                  data-pub-filter="all"
+                >
+                  All 12
+                </button>
+                <button
+                  type="button"
+                  class="pub-filter-btn"
+                  data-pub-filter="conference"
+                >
+                  Conference 9
+                </button>
+                <button
+                  type="button"
+                  class="pub-filter-btn"
+                  data-pub-filter="journal"
+                >
+                  Journal 3
+                </button>
+              </div>
+            </div>
+
+            <!-- Spotlight for currently illuminated 3D stele -->
+            <div class="pub-spotlight" id="pub-spotlight"></div>
+
+            <!-- Interactive 12-Publication Index -->
+            <div
+              class="pub-list"
+              id="pub-list"
+              role="listbox"
+              aria-label="Publications Stele Selector"
+            ></div>
+          </div>
+        </section>
+
+        <!-- ACT 6: INTERACTIVE WORLDS & DAILY CRAFT (Left-Anchored 2x2 Grid) -->
+        <section
+          class="act-panel act-panel-6"
+          data-act-panel="6"
+          aria-hidden="true"
+        >
+          <div class="swiss-card worlds-card">
+            <div class="swiss-eyebrow">
+              <span class="eyebrow-code"
+                >ACT 06 // INTERACTIVE WORLDS &amp; CRAFT</span
+              >
+              <span class="eyebrow-zh" data-zh>七日视觉变奏与可玩博弈剧场</span>
+            </div>
+            <h2 class="panel-headline panel-headline-sm">
+              Beyond Systems Papers &mdash; Playable Worlds &amp; Editions
+            </h2>
+            <p class="panel-summary-zh" data-zh>
+              系统理性之外的交互审美实验：每周七天自动变奏主页、每日技术深读，以及
+              47 款完整可交互博弈竞技场。
+            </p>
+
+            <div class="worlds-grid" id="act6-worlds-grid"></div>
+          </div>
+        </section>
+
+        <!-- ACT 7: EXPONENTIAL SCALE JUMP (Perimeter-Only Telemetry, Open Center) -->
+        <section
+          class="act-panel act-panel-7"
+          data-act-panel="7"
+          aria-hidden="true"
+        >
+          <div class="scale-jump-perimeter">
+            <div class="scale-eyebrow">
+              <span>ACT 07 // EXPONENTIAL SCALE JUMP</span>
+              <span data-zh>· 三万节点跨越三个数量级拉升</span>
+            </div>
+            <div class="scale-vector-line">
+              <span>MICRO-PACKET LATTICE</span>
+              <span class="scale-arrow">&rarr;</span>
+              <span>PLANETARY CLOUD HORIZON</span>
+            </div>
+            <div class="scale-metrics-row">
+              <div class="scale-metric-big">
+                <span class="sm-label">MAGNITUDE</span>
+                <span class="sm-val" id="act7-exponent">10⁰·⁰⁰</span>
+              </div>
+              <div class="scale-metric-big">
+                <span class="sm-label">SCALE FACTOR</span>
+                <span class="sm-val sm-tungsten" id="act7-multiplier"
+                  >140.0&times;</span
+                >
+              </div>
+              <div class="scale-metric-big">
+                <span class="sm-label">CAMERA Z-VECTOR</span>
+                <span class="sm-val" id="act7-zdepth">-636m</span>
+              </div>
+            </div>
+            <div class="scale-forcefield-hint">
+              <span class="force-reticle" aria-hidden="true">&#8982;</span>
+              <span
+                >30,720 GPU INSTANCED NODES &middot; SWEEP CURSOR TO PERTURB 3D
+                CURL FORCEFIELD</span
+              >
+              <span class="force-zh" data-zh>移动鼠标激发三维涡流力场</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ACT 8: THE QUIET HORIZON FINALE (Centered Above Glowing Tungsten Limb) -->
+        <section
+          class="act-panel act-panel-8"
+          data-act-panel="8"
+          aria-hidden="true"
+        >
+          <div class="finale-sky-stage">
+            <div class="finale-eyebrow">
+              <span>ACT 08 // THE QUIET HORIZON</span>
+              <span data-zh>· 终幕：静谧地平线</span>
+            </div>
+            <h2 class="finale-title">What should we build next?</h2>
+            <p class="finale-title-zh" data-zh>下一程，我们一起构建什么？</p>
+            <p class="finale-sub">
+              Good things start with a conversation.
+              <span class="finale-sub-zh" data-zh
+                >一切值得铭记的系统与作品，都始于一次对话。</span
+              >
+            </p>
+
+            <nav
+              class="finale-actions"
+              aria-label="External Profiles and Replay"
+            >
+              <a
+                id="fin-linkedin"
+                href="https://www.linkedin.com/in/jinghaozhao/"
+                target="_blank"
+                rel="noopener"
+                class="finale-btn finale-btn-primary"
+                >LinkedIn &#8599;</a
+              >
+              <a
+                id="fin-github"
+                href="https://github.com/JinghaoZhao"
+                target="_blank"
+                rel="noopener"
+                class="finale-btn"
+                >GitHub &#8599;</a
+              >
+              <a
+                id="fin-scholar"
+                href="https://scholar.google.com/citations?user=0JvRKBUAAAAJ"
+                target="_blank"
+                rel="noopener"
+                class="finale-btn"
+                >Google Scholar &#8599;</a
+              >
+              <a
+                id="fin-cv"
+                href="https://drive.google.com/file/d/1w_XJ42SjzV_rB1WRCMU-FlWVH3ZQ_RF9/view?usp=sharing"
+                target="_blank"
+                rel="noopener"
+                class="finale-btn"
+                >CV &#8599;</a
+              >
+              <a
+                id="fin-home"
+                href="https://zhaojinghao.com/?stay=1"
+                target="_blank"
+                rel="noopener"
+                class="finale-btn"
+                >Canonical Homepage &#8599;</a
+              >
+              <button
+                type="button"
+                id="btn-replay"
+                class="finale-btn finale-btn-replay"
+              >
+                &#8634; Replay Flight
+              </button>
+            </nav>
+          </div>
+        </section>
+      </main>
+
+      <!-- BOTTOM SCRUBBABLE 9-ACT PROGRESS RAIL -->
+      <footer class="hud-bottom">
+        <div
+          class="progress-rail-wrap"
+          id="progress-rail"
+          role="slider"
+          tabindex="0"
+          aria-label="9-Act Spatial Flight Progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+            <div class="progress-thumb" id="progress-thumb"></div>
+          </div>
+          <div class="rail-stops" id="rail-stops"></div>
+        </div>
+
+        <div class="hud-bottom-meta">
+          <div class="bottom-act-caption">
+            <span id="bottom-sub-en"
+              >Subverting the static 1999 paper resume into 3D space.</span
+            >
+            <span id="bottom-sub-zh" data-zh
+              >击碎死板的纸面履历，坠入深邃三维系统底层。</span
+            >
+          </div>
+          <div class="bottom-legend">
+            SCROLL / DRAG &middot; &larr; &rarr; SPACE SNAP &middot; [A]
+            DIRECTOR AUTO &middot; [M] AUDIO &middot; [F] FULLSCREEN
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
