@@ -508,7 +508,7 @@ function buildTetherSystem(mats, sharedUniforms) {
   nodeInst.instanceMatrix.needsUpdate = true;
   group.add(nodeInst);
 
-  return { group, pinInst, haloInst, nodeInst, targetPins, originNodes };
+  return { group, lineMesh, pinInst, haloInst, nodeInst, targetPins, originNodes };
 }
 
 /* ============================================================================
@@ -1695,6 +1695,7 @@ export function createPBRWorld(scene, renderer) {
   const sharedUniforms = {
     uTime: { value: 0.0 },
     uProgress: { value: 0.0 },
+    uTetherFade: { value: 1.0 }, // 1 = desktop lateral hairlines, 0 = portrait/compact (pins only)
     uFogColor: { value: new THREE.Color(0x060709) },
     uFogDensity: { value: 0.011 },
     uMouseRayOrigin: { value: new THREE.Vector3(0, 9999, 0) },
@@ -1768,6 +1769,18 @@ export function createPBRWorld(scene, renderer) {
   let breakTriggered = false;
   let internalBreakElapsed = 0.0;
   let currentTime = 0.0;
+  let tetherFade = 1.0;
+  let tetherFadeInitialized = false;
+
+  // Portrait / compact viewports restage CSS3D typography above sculptures (spatial-dom.js),
+  // so lateral hairlines & origin beads would point into empty air: fade them out, keep pins.
+  function isPortraitOrCompactViewport() {
+    if (typeof window === 'undefined') return false;
+    const vw = Number(window.innerWidth) || 0;
+    const vh = Number(window.innerHeight) || 0;
+    if (vw <= 0 || vh <= 0) return false;
+    return vw < 960 || vw / vh < 1.15;
+  }
 
   const scratchMat = new THREE.Matrix4();
   const scratchPos = new THREE.Vector3();
@@ -1868,6 +1881,19 @@ export function createPBRWorld(scene, renderer) {
     const inGalleryRange = safeProgress < 0.855;
     floorMesh.visible = inGalleryRange;
     tethers.group.visible = inGalleryRange;
+
+    // Smoothly fade lateral tether hairlines + origin beads in portrait/compact mode (~0.25s)
+    const tetherTarget = isPortraitOrCompactViewport() ? 0.0 : 1.0;
+    if (!tetherFadeInitialized) {
+      tetherFade = tetherTarget;
+      tetherFadeInitialized = true;
+    } else {
+      tetherFade += (tetherTarget - tetherFade) * (1.0 - Math.exp(-12.0 * safeDt));
+      if (Math.abs(tetherTarget - tetherFade) < 0.002) tetherFade = tetherTarget;
+    }
+    sharedUniforms.uTetherFade.value = tetherFade;
+    tethers.lineMesh.visible = tetherFade > 0.002;
+    tethers.nodeInst.visible = tetherFade > 0.002;
 
     for (let i = 0; i < zZones.length; i++) {
       const zItem = zZones[i];
@@ -2000,7 +2026,7 @@ export function createPBRWorld(scene, renderer) {
       const progVis = nd.minProgress > 0 ? smoothstep(nd.minProgress, nd.minProgress + 0.016, safeProgress) : 1.0;
       const ny = nd.riseFromFloor ? floorY + (nd.pos[1] - floorY) * plinthRise : nd.pos[1];
       const dist = Math.hypot(nd.pos[0] - camX, ny - camY, nd.pos[2] - camZ);
-      const gate = progVis * (1.0 - smoothstep(25.0, 33.5, dist));
+      const gate = tetherFade * progVis * (1.0 - smoothstep(25.0, 33.5, dist));
 
       scratchPos.set(nd.pos[0], ny, nd.pos[2]);
       scratchQuat.identity();

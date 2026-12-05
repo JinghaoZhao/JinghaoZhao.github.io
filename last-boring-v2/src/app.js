@@ -683,6 +683,18 @@ const spatialDOM = createSpatialDOM({
     onReplay() {
       replay();
     },
+    onStep(dir) {
+      audio.unlock();
+      stepStop(Number(dir) < 0 ? -1 : 1);
+    },
+    nextStop() {
+      audio.unlock();
+      stepStop(1);
+    },
+    prevStop() {
+      audio.unlock();
+      stepStop(-1);
+    },
   },
 });
 
@@ -767,6 +779,7 @@ window.addEventListener(
 // 2. Pointer Move, Click Unlock & Drag Scrubbing
 let dragActive = false;
 let dragMoved = false;
+let dragIsTouch = false;
 let dragStartX = 0;
 let dragStartY = 0;
 let lastDragX = 0;
@@ -806,6 +819,7 @@ window.addEventListener(
     if (e.button === 0 || e.pointerType === 'touch' || e.pointerType === 'pen') {
       dragActive = true;
       dragMoved = false;
+      dragIsTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
       dragStartX = e.clientX;
       dragStartY = e.clientY;
       lastDragX = e.clientX;
@@ -831,7 +845,10 @@ window.addEventListener(
     lastDragY = e.clientY;
 
     state.autoPlaying = false;
-    const deltaP = (-dy * 0.00068 - dx * 0.00024);
+    // Thumb swipes glide ~1.5x more responsively on touch / pen
+    const vSens = dragIsTouch ? 0.00102 : 0.00068;
+    const hSens = dragIsTouch ? 0.0003 : 0.00024;
+    const deltaP = (-dy * vSens - dx * hSens);
     const nextTarget = clamp(state.targetProgress + deltaP, 0, 1);
 
     if (state.slidePhase === 'jam') {
@@ -1122,17 +1139,14 @@ function stepAndRender(dt, immediateSync = false) {
   // ---------------------------------------------------------------------------
   const sample = cameraSpline.sample(state.progress);
 
-  // Mobile/narrow portrait dynamic vertical FOV widening (locked at exact 40 deg on Slide 0!)
+  // Restrained portrait cinema-lens adaptation (exact 40 deg on Slide 0; <= 54 deg cap,
+  // never narrower than the spline's own Act 07 warp FOV) so CSS3D text stays legible
   let effectiveFov = sample.fov;
-  if (vp.aspect < 1.3) {
+  if (vp.aspect < 1.18) {
     const fovBlend = smoothstep(0.005, 0.032, state.progress);
-    const baseRad = THREE.MathUtils.degToRad(sample.fov);
-    const widenFactor = clamp(1.42 / Math.max(0.25, vp.aspect), 1.0, 2.05);
-    const widenedFov = Math.min(
-      76.0,
-      THREE.MathUtils.radToDeg(2.0 * Math.atan(Math.tan(baseRad * 0.5) * widenFactor))
-    );
-    effectiveFov = lerp(sample.fov, widenedFov, fovBlend);
+    const portraitBoost = clamp((1.18 - vp.aspect) * 11.5, 0.0, 8.5);
+    const adaptedFov = Math.max(sample.fov, Math.min(54.0, sample.fov + portraitBoost));
+    effectiveFov = lerp(sample.fov, adaptedFov, fovBlend);
   }
   if (
     Math.abs(camera.fov - effectiveFov) > 1e-4 ||
@@ -1305,6 +1319,8 @@ window.__LAST_BORING_V2__ = {
   replay,
   toggleAuto,
   toggleSound,
+  nextStop: () => stepStop(1),
+  prevStop: () => stepStop(-1),
   getState() {
     return {
       lang,

@@ -1304,6 +1304,7 @@ export function createTetherHairlineMaterial(sharedUniforms) {
     uniforms: {
       uTime: sharedUniforms.uTime,
       uProgress: sharedUniforms.uProgress,
+      uTetherFade: sharedUniforms.uTetherFade || { value: 1.0 },
       uFogColor: sharedUniforms.uFogColor,
       uFogDensity: sharedUniforms.uFogDensity,
     },
@@ -1344,6 +1345,7 @@ export function createTetherHairlineMaterial(sharedUniforms) {
 
       uniform float uTime;
       uniform float uProgress;
+      uniform float uTetherFade;
       uniform vec3 uFogColor;
       uniform float uFogDensity;
 
@@ -1383,7 +1385,7 @@ export function createTetherHairlineMaterial(sharedUniforms) {
         col = softShoulderHDR(col, 0.84, 1.8);
         col = applyExp2Fog(col, vWorldPos, cameraPosition, uFogColor, uFogDensity);
 
-        float alpha = progGate * distMask * startMask * (0.36 + 0.42 * pulse + 0.22 * pinDock);
+        float alpha = uTetherFade * progGate * distMask * startMask * (0.36 + 0.42 * pulse + 0.22 * pinDock);
         gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.95));
       }
     `,

@@ -269,9 +269,9 @@ export const SPATIAL_ANCHORS = {
   },
 
   quietHorizon: {
-    textPos: [0.0, 365.2, -3215.0],
-    textRot: [-0.08, 0.0, 0.0],
-    cssScale: 0.088,
+    textPos: [0.0, 369.5, -3215.0],
+    textRot: [-0.06, 0.0, 0.0],
+    cssScale: 0.096,
   },
 };
 
