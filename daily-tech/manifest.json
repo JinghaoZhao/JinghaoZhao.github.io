@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-04",
+  "updated_at": "2026-12-05",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2244,6 +2244,30 @@
       "reading_minutes": 8,
       "source_link_note": "Ai2 官网完整原文免费可读。",
       "sequence": 106
+    },
+    {
+      "id": "2026-12-05-amd-atomesh-agentic-kv",
+      "sequence": 107,
+      "title": "AI 编程助手先耗尽的不是算力，而是显存：AMD 如何重新组织长会话推理",
+      "source_title": "Compute Less, Hold More: Prefill/Decode Disaggregation for Coding Agents with ATOMesh on AMD Instinct MI355X GPUs",
+      "source_author": "Hattie Wu, Yajie Zhang, Mengqing Cao, Yi Gan, Yuhua Zhu, Zhiwei Yan, Yuechao Guo, Zhen Wan, Honglie Yi, Lirong Zhang, Lingpeng Jin, Felix Li, Shengnan Xu, Carlus Huang, Seungrok Jung, Andy Luo, Chuan Li, Peng Sun, Emad Barsoum",
+      "source_date": "2026-12-04",
+      "source_url": "https://rocm.blogs.amd.com/software-tools-optimization/atomesh-pd-serving/README.html",
+      "delivery_date": "2026-12-05",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-05-amd-atomesh-agentic-kv.md",
+      "tags": [
+        "AI Infra",
+        "AI Agent",
+        "推理",
+        "GPU",
+        "KV Cache",
+        "AMD"
+      ],
+      "excerpt": "AMD 在 MI355X 上以真实编程会话轨迹测试 ATOMesh，发现高并发解码先耗尽 KV 缓存而非算力；分离式推理、上下文并行及分层缓存揭示交互延迟与每卡吞吐的取舍。",
+      "reading_minutes": 9,
+      "source_link_note": "AMD ROCm Blogs 免费全文，标注原文阅读时长 12 分钟。"
     }
   ]
 }
