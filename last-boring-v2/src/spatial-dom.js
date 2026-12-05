@@ -1354,7 +1354,7 @@ export function createSpatialDOM({
   chromeRoot.classList.add('is-on-paper');
   chromeRoot.innerHTML = `
     <div class="wc-top-left">
-      <a class="wc-wordmark" href="https://zhaojinghao.com/?stay=1">${escapeHtml(ch.wordmark)}</a>
+      <a class="wc-wordmark" href="/">${escapeHtml(ch.wordmark)}</a>
       <span class="wc-sep" aria-hidden="true">/</span>
       <span class="wc-chapter">${escapeHtml((ch.chapters && ch.chapters[0]) || '')}</span>
     </div>
