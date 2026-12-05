@@ -21,7 +21,7 @@ export const CONTENT_EN = {
       '02 · Bare Metal',
       '03 · Velocity',
       '04 · Systems',
-      '05 · Research',
+      '05 · Publications',
       '06 · Worlds',
       '07 · Scale',
       '08 · Horizon',
@@ -37,7 +37,7 @@ export const CONTENT_EN = {
       'Current Focus: Google Cloud — GCE Bare Metal Infrastructure',
       'Doctoral Research: Networked Systems & Mobile Security, UCLA (Prof. Songwu Lu)',
       'Undergraduate: B.S. in Electronic Engineering, Shanghai Jiao Tong University',
-      'Selected Record: 12 Peer-Reviewed Publications (SIGCOMM, MobiCom, NSDI, TON, TMC)',
+      'Publications: Peer-Reviewed Research (SIGCOMM, MobiCom, NSDI, TON, TMC)',
     ],
     footerPrompt: 'Click or scroll for Slide 2 →',
     soundHint: 'Click anywhere to enter with spatial audio',
@@ -188,9 +188,9 @@ export const CONTENT_EN = {
   },
 
   research: {
-    kicker: '05  /  PUBLISHED RESEARCH  ·  2019–2023',
-    headline: 'Twelve Peer-Reviewed Works',
-    sub: 'SIGCOMM  ·  MobiCom\u00A0(×4)  ·  NSDI\u00A0(×2)  ·  IEEE\u00A0TMC  ·  IEEE/ACM\u00A0TON  ·  TOSN  ·  CNS  ·  IJCNN',
+    kicker: '05  /  PUBLICATIONS  ·  2019–2023',
+    headline: 'Publications',
+    sub: 'SIGCOMM  ·  MobiCom  ·  NSDI  ·  IEEE\u00A0TMC  ·  IEEE/ACM\u00A0TON  ·  TOSN  ·  CNS  ·  IJCNN',
     papers: [
       {
         num: '01',

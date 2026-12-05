@@ -37,7 +37,7 @@ export const CONTENT_ZH = {
       '当前方向：Google Cloud — GCE Bare Metal 裸金属云基础设施',
       '博士研究：网络系统与移动安全，UCLA（导师：Songwu Lu 教授）',
       '本科背景：上海交通大学 电子工程学士',
-      '学术发表：12 篇同行评审顶会与期刊论文（SIGCOMM、MobiCom、NSDI、TON、TMC）',
+      '学术发表：同行评审顶会与期刊论文（SIGCOMM、MobiCom、NSDI、TON、TMC）',
     ],
     footerPrompt: '点击或向下滚动翻至第 2 页 →',
     soundHint: '点击任意位置，伴随空间声场进入',
@@ -188,9 +188,9 @@ export const CONTENT_ZH = {
   },
 
   research: {
-    kicker: '05  /  学术发表长卷  ·  2019–2023',
-    headline: '十二篇顶会与期刊代表作',
-    sub: 'SIGCOMM  ·  MobiCom\u00A0(×4)  ·  NSDI\u00A0(×2)  ·  IEEE\u00A0TMC  ·  IEEE/ACM\u00A0TON  ·  TOSN  ·  CNS  ·  IJCNN',
+    kicker: '05  /  PUBLICATIONS  ·  2019–2023',
+    headline: '学术发表',
+    sub: 'SIGCOMM  ·  MobiCom  ·  NSDI  ·  IEEE\u00A0TMC  ·  IEEE/ACM\u00A0TON  ·  TOSN  ·  CNS  ·  IJCNN',
     papers: [
       {
         num: '01',
