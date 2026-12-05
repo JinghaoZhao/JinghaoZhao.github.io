@@ -32,12 +32,23 @@
 
   <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
 
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="font" type="font/ttf" href="/fonts/dm-sans.ttf" crossorigin />
+  <link rel="preload" as="font" type="font/ttf" href="/fonts/raleway.ttf" crossorigin />
   <link
     rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
+    media="print"
+    onload="this.media='all'"
   />
+  <noscript>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+  </noscript>
 
   <style>
     @font-face {
@@ -84,15 +95,92 @@
     }
   </script>
 
-  <script>window.__LB_LANG__ = 'en';</script>
+  <!-- Collapse 4-level ES module waterfall into 1 parallel round-trip -->
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js" crossorigin />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/renderers/CSS3DRenderer.js" crossorigin />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/EffectComposer.js" crossorigin />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/RenderPass.js" crossorigin />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/UnrealBloomPass.js" crossorigin />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/ShaderPass.js" crossorigin />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/Pass.js" crossorigin />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/MaskPass.js" crossorigin />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/shaders/CopyShader.js" crossorigin />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/shaders/LuminosityHighPassShader.js" crossorigin />
+  <link rel="modulepreload" href="/last-boring-v2/src/app.js" />
+  <link rel="modulepreload" href="/last-boring-v2/src/choreography.js" />
+  <link rel="modulepreload" href="/last-boring-v2/src/content-en.js" />
+  <link rel="modulepreload" href="/last-boring-v2/src/pbr-world.js" />
+  <link rel="modulepreload" href="/last-boring-v2/src/glsl-materials.js" />
+  <link rel="modulepreload" href="/last-boring-v2/src/scale-horizon.js" />
+  <link rel="modulepreload" href="/last-boring-v2/src/spatial-dom.js" />
+  <link rel="modulepreload" href="/last-boring-v2/src/audio-lux.js" />
+
+  <script>
+    window.__LB_LANG__ = 'en';
+    (function () {
+      var m = String(location.hash || '').match(/[#&?]p=([0-9]*\.?[0-9]+)/i);
+      if (m && parseFloat(m[1]) > 0.002) {
+        document.documentElement.classList.add('lb-hash-jump');
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="/last-boring-v2/src/spatial.css" />
 </head>
 <body class="lang-en">
   <div id="stage-root">
     <div id="webgl-layer" aria-hidden="true"></div>
+    <div id="slide-curtain" aria-hidden="true"></div>
     <div id="css3d-layer"></div>
+    <div id="boot-slide0-shell" aria-hidden="true">
+      <div class="slide0-sheet">
+        <div class="slide0-inner">
+          <div class="slide0-topbar">
+            <span>PERSONAL OVERVIEW  —  STATIC DECK v1.0</span>
+            <span class="slide0-topbar-meta">16:10  ·  40° PERSP</span>
+          </div>
+          <div class="slide0-body">
+            <div class="slide0-accent-bar"></div>
+            <div class="slide0-title">Jinghao Zhao</div>
+            <p class="slide0-subtitle">Software Engineer, Google Cloud  ·  Ph.D. in Computer Science, UCLA</p>
+            <ul class="slide0-bullets">
+              <li class="slide0-bullet"><span class="slide0-bullet-text">Current Focus: Google Cloud — GCE Bare Metal Infrastructure</span></li>
+              <li class="slide0-bullet"><span class="slide0-bullet-text">Doctoral Research: Networked Systems &amp; Mobile Security, UCLA (Prof. Songwu Lu)</span></li>
+              <li class="slide0-bullet"><span class="slide0-bullet-text">Undergraduate: B.S. in Electronic Engineering, Shanghai Jiao Tong University</span></li>
+              <li class="slide0-bullet"><span class="slide0-bullet-text">Publications: Peer-Reviewed Research (SIGCOMM, MobiCom, NSDI, TON, TMC)</span></li>
+            </ul>
+            <div class="slide0-override"></div>
+          </div>
+          <div class="slide0-footer">
+            <span class="slide0-footer-prompt">Click or scroll for Slide 2 →</span>
+            <span class="slide0-sound-hint">Click anywhere to enter with spatial audio</span>
+            <span class="slide0-counter">Slide 1 of 24</span>
+          </div>
+        </div>
+      </div>
+    </div>
     <div id="whisper-chrome"></div>
   </div>
+  <script>
+    (function () {
+      if (document.documentElement.classList.contains('lb-hash-jump')) return;
+      var w = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1440);
+      var h = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 900);
+      var aspect = w / h;
+      var compact = w < 960 || aspect < 1.15;
+      if (compact) document.body.classList.add('lb-compact');
+      if (compact && aspect < 1.0) document.body.classList.add('lb-portrait');
+      if (compact && h < 720) document.body.classList.add('lb-short');
+      var sheet = document.querySelector('#boot-slide0-shell .slide0-sheet');
+      if (sheet) {
+        var safeW = Math.round(Math.min(1280, Math.max(340, 900 * aspect * 0.90)));
+        sheet.style.setProperty('--slide0-safe-w', safeW + 'px');
+        sheet.style.setProperty('--boot-slide-scale', (h / 900).toFixed(6));
+        sheet.addEventListener('click', function () {
+          window.__LB_EARLY_INTERACT__ = true;
+        }, { once: true });
+      }
+    })();
+  </script>
   <script type="module" src="/last-boring-v2/src/app.js"></script>
 </body>
 </html>

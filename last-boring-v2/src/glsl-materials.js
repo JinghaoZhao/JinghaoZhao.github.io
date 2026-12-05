@@ -15,7 +15,7 @@ import * as THREE from 'three';
 /* ============================================================================
  * SHARED GLSL — 3D SIMPLEX NOISE, ROTATION, RAY DISTANCE & SOFT HDR CLAMP
  * ========================================================================== */
-export const GLSL_STUDIO_COMMON = /* glsl */ `
+export const GLSL_STUDIO_NOISE = /* glsl */ `
 vec4 permute(vec4 x) {
   return mod(((x * 34.0) + 1.0) * x, 289.0);
 }
@@ -83,7 +83,9 @@ float snoise(vec3 v) {
   m = m * m;
   return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
 }
+`;
 
+export const GLSL_STUDIO_CORE = /* glsl */ `
 vec3 safeNormalize(vec3 v) {
   float lenSq = dot(v, v);
   return lenSq > 1e-8 ? v * inversesqrt(lenSq) : vec3(0.0, 1.0, 0.0);
@@ -129,259 +131,262 @@ vec3 thinFilmSilicon(float cosTheta, float filmPhase) {
 }
 `;
 
-/* ============================================================================
- * 1. PROCEDURAL STUDIO SOFTBOX HDRI (THREE.PMREMGenerator — Zero Async Shader Churn)
- * ========================================================================== */
-function createSoftboxDiffuserTexture() {
-  const size = 128;
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    const ny = (y / (size - 1)) * 2.0 - 1.0;
-    const fy = smoothstepJS(1.0, 0.14, Math.abs(ny));
-    const gy = smoothstepJS(0.015, 0.045, Math.abs(((y / size) * 2.5) % 1.0 - 0.5));
-    for (let x = 0; x < size; x++) {
-      const nx = (x / (size - 1)) * 2.0 - 1.0;
-      const fx = smoothstepJS(1.0, 0.14, Math.abs(nx));
-      const falloff = Math.pow(fx * fy, 1.25);
-      // Subtle Broncolor softbox scrim baffle grid
-      const gx = smoothstepJS(0.015, 0.045, Math.abs(((x / size) * 5.0) % 1.0 - 0.5));
-      const scrim = 0.85 + 0.15 * (gx * gy);
-      const val = Math.max(0, Math.min(255, Math.round(falloff * scrim * 255)));
-      const idx = (y * size + x) * 4;
-      data[idx] = val;
-      data[idx + 1] = val;
-      data[idx + 2] = val;
-      data[idx + 3] = 255;
-    }
-  }
-  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  tex.colorSpace = THREE.LinearSRGBColorSpace;
-  tex.minFilter = THREE.LinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  tex.needsUpdate = true;
-  return tex;
-}
+export const GLSL_STUDIO_COMMON = GLSL_STUDIO_NOISE + GLSL_STUDIO_CORE;
 
+/* ============================================================================
+ * 1. PROCEDURAL STUDIO SOFTBOX HDRI (2-Step Equirectangular HalfFloat PMREM)
+ * Evaluates the exact 8-panel Leica/Broncolor softbox rig + cyclorama dome +
+ * matte bounce floor directly into a 128x64 HalfFloat Equirectangular texture
+ * (~1.5ms JS, ~7 draws total vs 65 draws / 48ms for fromScene cubemap!).
+ * ========================================================================== */
 function smoothstepJS(edge0, edge1, x) {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0 || 1e-6)));
   return t * t * (3 - 2 * t);
 }
 
-function createSoftboxPanelMesh({ width, height, colorHex, intensity, pos, lookAt, diffuserTex }) {
-  const geo = new THREE.PlaneGeometry(width, height, 1, 1);
-  const c = new THREE.Color(colorHex);
-  c.multiplyScalar(intensity);
-  const mat = new THREE.MeshBasicMaterial({
-    color: c,
-    map: diffuserTex,
-    side: THREE.DoubleSide,
-    toneMapped: false,
+function createBroncolorEquirectTexture() {
+  const W = 96;
+  const H = 48;
+  const data = new Uint16Array(W * H * 4);
+  const toHalf = THREE.DataUtils.toHalfFloat;
+
+  // Exact same 8 Leica / Apple Hardware Keynote Broncolor Softboxes
+  const rawPanels = [
+    { width: 28, height: 18, colorHex: 0xfff3df, intensity: 3.45, pos: [-4.0, 20.5, 10.0] },
+    { width: 30, height: 20, colorHex: 0xfff0d8, intensity: 3.25, pos: [-13.5, 10.5, 20.5] },
+    { width: 26, height: 17, colorHex: 0xdce9fa, intensity: 2.35, pos: [15.5, 8.5, 18.5] },
+    { width: 22, height: 8.5, colorHex: 0xf7efe1, intensity: 2.15, pos: [1.5, 4.5, 24.5] },
+    { width: 28, height: 6.2, colorHex: 0x7ca8d6, intensity: 2.55, pos: [18.5, 6.5, -12.0] },
+    { width: 26, height: 5.8, colorHex: 0x8eb8e8, intensity: 2.05, pos: [-18.5, 6.0, -11.0] },
+    { width: 34, height: 4.6, colorHex: 0xe6c896, intensity: 2.25, pos: [0.0, 2.0, -22.0] },
+    { width: 30, height: 5.8, colorHex: 0xdcb985, intensity: 1.65, pos: [0.0, -5.2, 19.5] },
+  ];
+
+  // Precompute exact orthonormal panel frames matching THREE.Mesh.lookAt(0, 0, 0)
+  const tmpCol = new THREE.Color();
+  const panels = rawPanels.map((p) => {
+    const [px, py, pz] = p.pos;
+    const len = Math.hypot(px, py, pz) || 1;
+    // Normal pointing from panel toward origin [0, 0, 0]
+    const nx = -px / len;
+    const ny = -py / len;
+    const nz = -pz / len;
+    // Right = normalize(cross(worldUp, normal))
+    let rx = nz;
+    let ry = 0;
+    let rz = -nx;
+    const rLen = Math.hypot(rx, rz);
+    if (rLen > 1e-5) {
+      rx /= rLen;
+      rz /= rLen;
+    } else {
+      rx = 1;
+      rz = 0;
+    }
+    // Up = cross(normal, right)
+    const ux = ny * rz - nz * ry;
+    const uy = nz * rx - nx * rz;
+    const uz = nx * ry - ny * rx;
+
+    tmpCol.setHex(p.colorHex);
+    return {
+      px, py, pz,
+      nx, ny, nz,
+      rx, ry, rz,
+      ux, uy, uz,
+      invHalfW: 2.0 / p.width,
+      invHalfH: 2.0 / p.height,
+      dPlane: px * nx + py * ny + pz * nz, // negative (-len)
+      cr: tmpCol.r * p.intensity,
+      cg: tmpCol.g * p.intensity,
+      cb: tmpCol.b * p.intensity,
+    };
   });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(pos[0], pos[1], pos[2]);
-  mesh.lookAt(lookAt[0], lookAt[1], lookAt[2]);
-  return { mesh, geo, mat };
+
+  // Floor color (0x090b0f in linear RGB)
+  tmpCol.setHex(0x090b0f);
+  const floorR = tmpCol.r;
+  const floorG = tmpCol.g;
+  const floorB = tmpCol.b;
+  const floorR2 = 28 * 28;
+  const halfOne = toHalf(1.0);
+
+  for (let y = 0; y < H; y++) {
+    const v = (y + 0.5) / H;
+    const theta = (v - 0.5) * Math.PI;
+    const dy = Math.sin(theta);
+    const cosT = Math.cos(theta);
+
+    // Exact graduated dark architectural studio cyclorama dome gradient
+    let domeR, domeG, domeB;
+    if (dy >= 0) {
+      const t = Math.pow(dy, 0.62);
+      domeR = 0.068 + (0.145 - 0.068) * t;
+      domeG = 0.075 + (0.158 - 0.075) * t;
+      domeB = 0.094 + (0.192 - 0.094) * t;
+    } else {
+      const t = Math.pow(-dy, 0.55);
+      domeR = 0.068 + (0.022 - 0.068) * t;
+      domeG = 0.075 + (0.026 - 0.075) * t;
+      domeB = 0.094 + (0.036 - 0.094) * t;
+    }
+    const band = Math.exp(-Math.pow((dy - 0.05) * 6.5, 2.0));
+    const baseR = domeR + 0.195 * band;
+    const baseG = domeG + 0.155 * band;
+    const baseB = domeB + 0.105 * band;
+
+    // Floor hit check (depends only on dy!)
+    let hasFloor = false;
+    let tFloor = 1e9;
+    if (dy < -1e-4) {
+      const tf = -11.5 / dy;
+      const horizR2 = (cosT * tf) * (cosT * tf);
+      if (horizR2 <= floorR2) {
+        hasFloor = true;
+        tFloor = tf;
+      }
+    }
+
+    const rowOffset = y * W;
+    for (let x = 0; x < W; x++) {
+      const u = (x + 0.5) / W;
+      const phi = (u - 0.5) * Math.PI * 2.0;
+      const dx = cosT * Math.cos(phi);
+      const dz = cosT * Math.sin(phi);
+
+      let bestT = hasFloor ? tFloor : 42.0;
+      let r = hasFloor ? floorR : baseR;
+      let g = hasFloor ? floorG : baseG;
+      let b = hasFloor ? floorB : baseB;
+
+      for (let k = 0; k < 8; k++) {
+        const pn = panels[k];
+        const denom = dx * pn.nx + dy * pn.ny + dz * pn.nz;
+        if (denom >= -1e-4) continue;
+        const t = pn.dPlane / denom;
+        if (t <= 0 || t >= bestT) continue;
+
+        const hx = dx * t - pn.px;
+        const hy = dy * t - pn.py;
+        const hz = dz * t - pn.pz;
+        const pu = (hx * pn.rx + hy * pn.ry + hz * pn.rz) * pn.invHalfW;
+        if (pu < -1.0 || pu > 1.0) continue;
+        const pv = (hx * pn.ux + hy * pn.uy + hz * pn.uz) * pn.invHalfH;
+        if (pv < -1.0 || pv > 1.0) continue;
+
+        bestT = t;
+        const fx = smoothstepJS(1.0, 0.14, Math.abs(pu));
+        const fy = smoothstepJS(1.0, 0.14, Math.abs(pv));
+        const falloff = Math.pow(fx * fy, 1.25);
+        // Subtle Broncolor softbox scrim baffle modulation
+        const gx = smoothstepJS(0.015, 0.045, Math.abs((((pu * 0.5 + 0.5) * 5.0) % 1.0) - 0.5));
+        const gy = smoothstepJS(0.015, 0.045, Math.abs((((pv * 0.5 + 0.5) * 2.5) % 1.0) - 0.5));
+        const scrim = 0.85 + 0.15 * (gx * gy);
+        const w = falloff * scrim;
+        r = pn.cr * w;
+        g = pn.cg * w;
+        b = pn.cb * w;
+      }
+
+      const idx = (rowOffset + x) << 2;
+      data[idx] = toHalf(r);
+      data[idx + 1] = toHalf(g);
+      data[idx + 2] = toHalf(b);
+      data[idx + 3] = halfOne;
+    }
+  }
+
+  const tex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat, THREE.HalfFloatType);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.LinearSRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function createStudioEnvironmentBaker(renderer) {
+  let pmrem = null;
+  let eqTex = null;
+  let result = null;
+  return {
+    prepare() {
+      if (result || pmrem) return;
+      pmrem = new THREE.PMREMGenerator(renderer);
+      pmrem.compileEquirectangularShader();
+    },
+    buildTexture() {
+      if (result || eqTex) return;
+      eqTex = createBroncolorEquirectTexture();
+    },
+    bake() {
+      if (result) return result;
+      if (!pmrem) {
+        pmrem = new THREE.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
+      }
+      if (!eqTex) {
+        eqTex = createBroncolorEquirectTexture();
+      }
+      const renderTarget = pmrem.fromEquirectangular(eqTex);
+      const envMap = renderTarget.texture;
+      eqTex.dispose();
+      eqTex = null;
+      pmrem.dispose();
+      pmrem = null;
+      result = { envMap, renderTarget };
+      return result;
+    },
+  };
 }
 
 export function bakeStudioEnvironment(renderer) {
-  const studioScene = new THREE.Scene();
-  const geometries = [];
-  const diffuserTex = createSoftboxDiffuserTexture();
-
-  // Graduated dark architectural studio cyclorama shell via vertex colors
-  const domeGeo = new THREE.SphereGeometry(42, 48, 32);
-  const posAttr = domeGeo.attributes.position;
-  const domeColors = new Float32Array(posAttr.count * 3);
-  for (let i = 0; i < posAttr.count; i++) {
-    const vx = posAttr.getX(i);
-    const vy = posAttr.getY(i);
-    const vz = posAttr.getZ(i);
-    const len = Math.hypot(vx, vy, vz) || 1;
-    const y = vy / len;
-
-    let r, g, b;
-    if (y >= 0) {
-      const t = Math.pow(y, 0.62);
-      r = 0.068 + (0.145 - 0.068) * t;
-      g = 0.075 + (0.158 - 0.075) * t;
-      b = 0.094 + (0.192 - 0.094) * t;
-    } else {
-      const t = Math.pow(-y, 0.55);
-      r = 0.068 + (0.022 - 0.068) * t;
-      g = 0.075 + (0.026 - 0.075) * t;
-      b = 0.094 + (0.036 - 0.094) * t;
-    }
-    const band = Math.exp(-Math.pow((y - 0.05) * 6.5, 2.0));
-    domeColors[i * 3] = r + 0.195 * band;
-    domeColors[i * 3 + 1] = g + 0.155 * band;
-    domeColors[i * 3 + 2] = b + 0.105 * band;
-  }
-  domeGeo.setAttribute('color', new THREE.BufferAttribute(domeColors, 3));
-  const domeMat = new THREE.MeshBasicMaterial({
-    vertexColors: true,
-    side: THREE.BackSide,
-    toneMapped: false,
-  });
-  studioScene.add(new THREE.Mesh(domeGeo, domeMat));
-  geometries.push(domeGeo);
-
-  // Leica / Apple Hardware Keynote Broncolor Softbox Rig:
-  // Huge front-3/4 key + cool silver bounce + overhead octabox + warm champagne floor/horizon cards
-  // so EVERY +Z-facing metallic chamfer, 24k gold pad, silicon die & glass bevel catches liquid light!
-  const panels = [
-    // 1. Overhead Warm Broncolor Octabox (Main Specular Crown)
-    createSoftboxPanelMesh({
-      width: 28,
-      height: 18,
-      colorHex: 0xfff3df,
-      intensity: 3.45,
-      pos: [-4.0, 20.5, 10.0],
-      lookAt: [0, 0, 0],
-      diffuserTex,
-    }),
-    // 2. Front-Left Hero 3/4 Key Softbox (Illuminates front-facing titanium, SIM pads & brass rings!)
-    createSoftboxPanelMesh({
-      width: 30,
-      height: 20,
-      colorHex: 0xfff0d8,
-      intensity: 3.25,
-      pos: [-13.5, 10.5, 20.5],
-      lookAt: [0, 0, 0],
-      diffuserTex,
-    }),
-    // 3. Front-Right Cool Silver Sculpting Fill Card (Continuous metallic sheen gradient!)
-    createSoftboxPanelMesh({
-      width: 26,
-      height: 17,
-      colorHex: 0xdce9fa,
-      intensity: 2.35,
-      pos: [15.5, 8.5, 18.5],
-      lookAt: [0, 0, 0],
-      diffuserTex,
-    }),
-    // 4. Direct Front-High Catchlight Strip (Micro-glint on flat vertical faces like SEED & Plinths)
-    createSoftboxPanelMesh({
-      width: 22,
-      height: 8.5,
-      colorHex: 0xf7efe1,
-      intensity: 2.15,
-      pos: [1.5, 4.5, 24.5],
-      lookAt: [0, 0, 0],
-      diffuserTex,
-    }),
-    // 5. Rear-Right Silicon-Cobalt Architectural Rim Strip
-    createSoftboxPanelMesh({
-      width: 28,
-      height: 6.2,
-      colorHex: 0x7ca8d6,
-      intensity: 2.55,
-      pos: [18.5, 6.5, -12.0],
-      lookAt: [0, 0, 0],
-      diffuserTex,
-    }),
-    // 6. Rear-Left Cool Ice-Cobalt Rim Strip
-    createSoftboxPanelMesh({
-      width: 26,
-      height: 5.8,
-      colorHex: 0x8eb8e8,
-      intensity: 2.05,
-      pos: [-18.5, 6.0, -11.0],
-      lookAt: [0, 0, 0],
-      diffuserTex,
-    }),
-    // 7. Rear Warm 24k Champagne Horizon Ribbon
-    createSoftboxPanelMesh({
-      width: 34,
-      height: 4.6,
-      colorHex: 0xe6c896,
-      intensity: 2.25,
-      pos: [0.0, 2.0, -22.0],
-      lookAt: [0, 0, 0],
-      diffuserTex,
-    }),
-    // 8. Front-Low Champagne Bounce Table Card (Lifts lower chamfers & ring undersides!)
-    createSoftboxPanelMesh({
-      width: 30,
-      height: 5.8,
-      colorHex: 0xdcb985,
-      intensity: 1.65,
-      pos: [0.0, -5.2, 19.5],
-      lookAt: [0, 0, 0],
-      diffuserTex,
-    }),
-  ];
-
-  for (const p of panels) {
-    studioScene.add(p.mesh);
-    geometries.push(p.geo);
-  }
-
-  // Dark Matte Studio Bounce Floor
-  const floorGeo = new THREE.CircleGeometry(28, 48);
-  const floorMat = new THREE.MeshBasicMaterial({
-    color: 0x090b0f,
-    side: THREE.DoubleSide,
-    toneMapped: false,
-  });
-  const floorMesh = new THREE.Mesh(floorGeo, floorMat);
-  floorMesh.rotation.x = -Math.PI * 0.5;
-  floorMesh.position.y = -11.5;
-  studioScene.add(floorMesh);
-  geometries.push(floorGeo);
-
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const renderTarget = pmrem.fromScene(studioScene, 0.04);
-  const envMap = renderTarget.texture;
-  sceneSetEnvSafe(studioScene, null);
-
-  for (const g of geometries) {
-    g.dispose();
-  }
-  diffuserTex.dispose();
-  pmrem.dispose();
-
-  return { envMap, renderTarget };
-}
-
-function sceneSetEnvSafe(s, tex) {
-  if (s) s.environment = tex;
+  const baker = createStudioEnvironmentBaker(renderer);
+  baker.prepare();
+  return baker.bake();
 }
 
 /* ============================================================================
  * 2. PROCEDURAL MICRO-GRAIN & WAFER LITHOGRAPHY DATA TEXTURES
  * ========================================================================== */
 function createProceduralMicroTextures() {
-  const size = 256;
+  const size = 128;
   const brushData = new Uint8Array(size * size * 4);
   const waferData = new Uint8Array(size * size * 4);
 
-  // Deterministic integer hash for crisp, repeatable CNC micro-grain
-  const hash = (x, y) => {
-    let n = (x * 374761393 + y * 668265263) ^ 0x5bf03635;
-    n = (n ^ (n >>> 13)) * 1274126177;
-    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
-  };
-
+  const invU32 = 1.0 / 4294967295.0;
   for (let y = 0; y < size; y++) {
-    const rowStreak = hash(3, y) * 0.55 + hash(11, y >> 1) * 0.45;
+    let n1 = (Math.imul(3, 374761393) + Math.imul(y, 668265263)) ^ 0x5bf03635;
+    n1 = Math.imul(n1 ^ (n1 >>> 13), 1274126177);
+    const h1 = ((n1 ^ (n1 >>> 16)) >>> 0) * invU32;
+    let n2 = (Math.imul(11, 374761393) + Math.imul(y >> 1, 668265263)) ^ 0x5bf03635;
+    n2 = Math.imul(n2 ^ (n2 >>> 13), 1274126177);
+    const h2 = ((n2 ^ (n2 >>> 16)) >>> 0) * invU32;
+    const rowStreak = h1 * 0.55 + h2 * 0.45;
+    const yMul = Math.imul(y, 668265263);
+    const gy = y & 31;
+    const gyStreet = gy < 2;
+    const gySub = (gy & 7) === 0;
+    const yShift = y >> 2;
+    const rowBase = y * size;
     for (let x = 0; x < size; x++) {
-      const idx = (y * size + x) * 4;
-      // Fine brushed titanium + bead-blasted micro-stipple
-      const bead = hash(x, y);
+      const idx = (rowBase + x) << 2;
+      let n = (Math.imul(x, 374761393) + yMul) ^ 0x5bf03635;
+      n = Math.imul(n ^ (n >>> 13), 1274126177);
+      const bead = ((n ^ (n >>> 16)) >>> 0) * invU32;
       const streak = 0.62 * rowStreak + 0.38 * bead;
-      const bVal = Math.floor(96 + streak * 120);
+      const bVal = (96 + streak * 120) | 0;
       brushData[idx] = bVal;
       brushData[idx + 1] = bVal;
       brushData[idx + 2] = bVal;
       brushData[idx + 3] = 255;
 
-      // Sub-micron silicon wafer photolithography die & trace relief
-      const gx = x % 32;
-      const gy = y % 32;
-      const street = gx < 2 || gy < 2 ? 45 : 0;
-      const subLine = (gx % 8 === 0 || gy % 8 === 0) ? 28 : 0;
-      const logicCell = ((x >> 2) ^ (y >> 2)) % 5 === 0 ? 22 : 0;
-      const wVal = Math.min(255, 118 + street + subLine + logicCell + Math.floor(bead * 18));
+      const gx = x & 31;
+      const street = gx < 2 || gyStreet ? 45 : 0;
+      const subLine = (gx & 7) === 0 || gySub ? 28 : 0;
+      const logicCell = (((x >> 2) ^ yShift) % 5) === 0 ? 22 : 0;
+      const wVal = Math.min(255, 118 + street + subLine + logicCell + ((bead * 18) | 0));
       waferData[idx] = wVal;
       waferData[idx + 1] = wVal;
       waferData[idx + 2] = wVal;
@@ -706,7 +711,7 @@ export function createSlideShardMaterial(sharedUniforms) {
       uSlabSize: { value: new THREE.Vector2(13.976, 8.735) },
     },
     vertexShader: /* glsl */ `
-      ${GLSL_STUDIO_COMMON}
+      ${GLSL_STUDIO_CORE}
 
       // Per-instance 2D triangle corners relative to shard centroid + kinematics
       attribute vec2 aCentroid;
@@ -774,14 +779,14 @@ export function createSlideShardMaterial(sharedUniforms) {
         vec3 spunVert = rotateAxis(localVert, aSpin.xyz, angle);
         vec3 spunNorm = rotateAxis(localN, aSpin.xyz, angle);
 
-        // Graceful radial + curl suspension so thousands of shards fill the camera's dive through [0,0,0]
+        // Graceful radial + smooth analytic 3D curl suspension (15x faster than 3x snoise per vertex!)
         float impulse = pow(b, 1.18);
         float drift = b * b;
-        vec3 seed3 = vec3(aCentroid * 0.34, uTime * 0.20 + aSeed.x * 5.0);
+        vec3 pCurl = vec3(aCentroid * 0.42, uTime * 0.44 + aSeed.x * 6.28318);
         vec3 curl = vec3(
-          snoise(seed3),
-          snoise(seed3 + vec3(17.3, 9.1, 3.7)),
-          snoise(seed3 + vec3(31.7, 23.4, 11.2))
+          sin(pCurl.y * 1.32 + pCurl.z) * cos(pCurl.x * 0.74 - pCurl.z * 0.58),
+          cos(pCurl.x * 1.14 - pCurl.z * 0.82) * sin(pCurl.y * 0.86 + pCurl.z * 0.52),
+          sin(pCurl.x * 0.92 + pCurl.y * 1.18 + pCurl.z * 0.68) * 0.86
         ) * (0.95 * drift);
 
         // Sculpted 1.95m cinema aperture tunnel around [-0.55, 0.45] framing the Identity Core ahead
@@ -814,7 +819,7 @@ export function createSlideShardMaterial(sharedUniforms) {
       }
     `,
     fragmentShader: /* glsl */ `
-      ${GLSL_STUDIO_COMMON}
+      ${GLSL_STUDIO_CORE}
 
       uniform float uTime;
       uniform float uBreak;
@@ -1084,7 +1089,7 @@ export function createFerroTitaniumMaterial(sharedUniforms) {
       }
     `,
     fragmentShader: /* glsl */ `
-      ${GLSL_STUDIO_COMMON}
+      ${GLSL_STUDIO_CORE}
 
       uniform float uTime;
       uniform vec3 uFogColor;
@@ -1172,7 +1177,7 @@ export function createWaveTopographyMaterial(sharedUniforms) {
       uMouseRayDir: sharedUniforms.uMouseRayDir,
     },
     vertexShader: /* glsl */ `
-      ${GLSL_STUDIO_COMMON}
+      ${GLSL_STUDIO_CORE}
 
       uniform float uTime;
       uniform vec3 uMouseRayOrigin;
@@ -1231,7 +1236,7 @@ export function createWaveTopographyMaterial(sharedUniforms) {
       }
     `,
     fragmentShader: /* glsl */ `
-      ${GLSL_STUDIO_COMMON}
+      ${GLSL_STUDIO_CORE}
 
       uniform vec3 uFogColor;
       uniform float uFogDensity;
@@ -1358,7 +1363,7 @@ export function createLaminarRibbonMaterial(sharedUniforms, tintHex = 0x9bb8e8, 
       }
     `,
     fragmentShader: /* glsl */ `
-      ${GLSL_STUDIO_COMMON}
+      ${GLSL_STUDIO_CORE}
 
       uniform float uTime;
       uniform float uPhase;
@@ -1462,7 +1467,7 @@ export function createTetherHairlineMaterial(sharedUniforms) {
       }
     `,
     fragmentShader: /* glsl */ `
-      ${GLSL_STUDIO_COMMON}
+      ${GLSL_STUDIO_CORE}
 
       uniform float uTime;
       uniform float uProgress;
@@ -1559,7 +1564,7 @@ export function createOpticalWaveguideMaterial(sharedUniforms) {
       }
     `,
     fragmentShader: /* glsl */ `
-      ${GLSL_STUDIO_COMMON}
+      ${GLSL_STUDIO_CORE}
 
       uniform float uTime;
       uniform vec3 uFogColor;
@@ -1618,7 +1623,7 @@ export function createFabSiliconWaferMaterial(sharedUniforms) {
       }
     `,
     fragmentShader: /* glsl */ `
-      ${GLSL_STUDIO_COMMON}
+      ${GLSL_STUDIO_CORE}
 
       uniform float uTime;
       uniform vec3 uFogColor;

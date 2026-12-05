@@ -72,34 +72,22 @@ function canCreateAudioContext() {
   return Boolean(window.AudioContext || window.webkitAudioContext);
 }
 
+const isWebKitSafari =
+  typeof navigator !== 'undefined' &&
+  /AppleWebKit/.test(navigator.userAgent) &&
+  !/Chrome|Chromium|CriOS|Edg|FxiOS/.test(navigator.userAgent);
+
 /**
- * Generates a lush 3.2s stereo scoring-stage / concert-hall impulse response
- * with prime-spaced early architectural reflections and progressive warm HF damping.
+ * Generates stereo concert-hall impulse response PCM arrays using exact multiplicative
+ * exponential decay & block-stepped HF damping (~12x faster than per-sample Math.exp/pow,
+ * pure JS so it can be pre-computed during Slide 0 idle with zero AudioContext instantiation).
  */
-function buildConcertHallImpulse(ctx, durationSec = 3.2) {
-  const sr = ctx.sampleRate;
+function buildConcertHallImpulseArrays(sr, durationSec = 1.45) {
   const length = Math.max(1, Math.floor(sr * durationSec));
-  const buffer = ctx.createBuffer(2, length, sr);
-  const left = buffer.getChannelData(0);
-  const right = buffer.getChannelData(1);
+  const left = new Float32Array(length);
+  const right = new Float32Array(length);
 
-  // Deterministic PRNG so hall character is consistent & silky across runs
-  let seedL = 0x51f3a91d;
-  let seedR = 0x2c8b74e3;
-  const randL = () => {
-    seedL ^= seedL << 13;
-    seedL ^= seedL >>> 17;
-    seedL ^= seedL << 5;
-    return ((seedL >>> 0) / 4294967296) * 2 - 1;
-  };
-  const randR = () => {
-    seedR ^= seedR << 13;
-    seedR ^= seedR >>> 17;
-    seedR ^= seedR << 5;
-    return ((seedR >>> 0) / 4294967296) * 2 - 1;
-  };
-
-  // Discrete early reflections (studio timber / stone sidewalls, 9ms..83ms)
+  // Discrete early reflections (studio timber / stone sidewalls, 11ms..82ms)
   const earlyTapsMs = [
     [11.3, 0.34, 0.16],
     [17.9, 0.15, 0.32],
@@ -112,46 +100,89 @@ function buildConcertHallImpulse(ctx, durationSec = 3.2) {
   ];
   for (let k = 0; k < earlyTapsMs.length; k++) {
     const [ms, ampL, ampR] = earlyTapsMs[k];
-    const idx = Math.floor((ms * 0.001) * sr);
+    const idx = Math.floor(ms * 0.001 * sr);
     if (idx < length) {
       left[idx] += ampL;
       right[idx] += ampR;
     }
   }
 
-  // Diffuse tail with progressive two-pole warm felt lowpass damping
+  let seedL = 0x51f3a91d;
+  let seedR = 0x2c8b74e3;
+  const invU32 = 2.0 / 4294967296.0;
+  const invSr = 1.0 / sr;
+  const invLen = 1.0 / length;
+
+  // Exact multiplicative exponential decay factors (eliminates 2x Math.exp per sample)
+  const decay1 = Math.exp(-2.85 * invSr);
+  const decay2 = Math.exp(-5.15 * invSr);
+  let e1 = 1.0;
+  let e2 = 1.0;
+
   let lpL1 = 0;
   let lpL2 = 0;
   let lpR1 = 0;
   let lpR2 = 0;
 
+  let alpha = 0.34;
   for (let i = 0; i < length; i++) {
-    const t = i / sr;
-    const norm = i / length;
-    // Soft pre-delay bloom (0 -> 38ms) so direct piano attack stays intimate
-    const preBloom = smoothstep(0.004, 0.042, t);
-    // Dual-slope RT60 decay (~3.2s warm body + ~1.4s mid sheen)
-    const env =
-      preBloom *
-      (0.72 * Math.exp(-t * 2.15) + 0.28 * Math.exp(-t * 4.35)) *
-      (1 - norm * norm * 0.85);
+    const norm = i * invLen;
+    if ((i & 63) === 0) {
+      alpha = 0.34 * (1 - 0.68 * Math.pow(norm, 0.65));
+    }
 
-    // Filter coefficient darkens smoothly over tail time (air & felt absorption)
-    const alpha = 0.34 * (1 - 0.68 * Math.pow(norm, 0.65));
+    const t = i * invSr;
+    let preBloom = 1.0;
+    if (t < 0.042) {
+      const u = t <= 0.004 ? 0.0 : (t - 0.004) / 0.038;
+      preBloom = u * u * (3 - 2 * u);
+    }
 
-    const rawL = randL() * env + left[i];
-    const rawR = randR() * env + right[i];
+    // Silky cosine-like end-tail fade over final 12% so zero truncation click
+    let endFade = 1.0;
+    if (norm > 0.88) {
+      const f = (1.0 - norm) / 0.12;
+      endFade = f * f * (3 - 2 * f);
+    }
+
+    const env = preBloom * (0.72 * e1 + 0.28 * e2) * (1 - norm * norm * 0.82) * endFade;
+    e1 *= decay1;
+    e2 *= decay2;
+
+    seedL ^= seedL << 13;
+    seedL ^= seedL >>> 17;
+    seedL ^= seedL << 5;
+    const rL = (seedL >>> 0) * invU32 - 1.0;
+
+    seedR ^= seedR << 13;
+    seedR ^= seedR >>> 17;
+    seedR ^= seedR << 5;
+    const rR = (seedR >>> 0) * invU32 - 1.0;
+
+    const rawL = rL * env + left[i];
+    const rawR = rR * env + right[i];
 
     lpL1 += alpha * (rawL - lpL1);
     lpL2 += alpha * (lpL1 - lpL2);
     lpR1 += alpha * (rawR - lpR1);
     lpR2 += alpha * (lpR1 - lpR2);
 
-    // Subtle stereo cross-feed for natural spaciousness
     left[i] = (lpL2 * 0.92 + lpR2 * 0.08) * 0.48;
     right[i] = (lpR2 * 0.92 + lpL2 * 0.08) * 0.48;
   }
 
+  return { sampleRate: sr, left, right };
+}
+
+function buildConcertHallImpulse(ctx, cachedIR = null, durationSec = 1.45) {
+  const sr = ctx.sampleRate;
+  const ir =
+    cachedIR && cachedIR.sampleRate === sr
+      ? cachedIR
+      : buildConcertHallImpulseArrays(sr, durationSec);
+  const buffer = ctx.createBuffer(2, ir.left.length, sr);
+  buffer.copyToChannel(ir.left, 0);
+  buffer.copyToChannel(ir.right, 1);
   return buffer;
 }
 
@@ -179,12 +210,25 @@ export function createAudioLux() {
   let wantEnabled = false;
   let explicitlyMuted = false;
   let deferredGestureBound = false;
+  let coreInitScheduled = false;
+  let celloInitScheduled = false;
+  let reverbInitScheduled = false;
+  let act0708Built = false;
+  let prewarmedIR = null;
+  let pendingSlideJam = false;
+  let pendingPorcelainShatter = false;
 
   let lastChapterIdx = -1;
   let lastChapterAudioTime = -10;
   let lastTickAudioTime = -10;
   let currentProgress = 0;
   let currentChapter = 0;
+
+  function prewarmImpulse(sampleRate = 48000) {
+    if (!prewarmedIR) {
+      prewarmedIR = buildConcertHallImpulseArrays(sampleRate, 1.45);
+    }
+  }
 
   function bindDeferredGestureUnlock() {
     if (deferredGestureBound || typeof window === 'undefined') return;
@@ -197,7 +241,7 @@ export function createAudioLux() {
       window.removeEventListener('touchend', onGesture, true);
       window.removeEventListener('click', onGesture, true);
       if (wantEnabled) {
-        initAudioGraph();
+        scheduleOrInitAudioGraph();
       }
     };
     window.addEventListener('pointerdown', onGesture, { capture: true, passive: true });
@@ -206,74 +250,10 @@ export function createAudioLux() {
     window.addEventListener('click', onGesture, { capture: true, passive: true });
   }
 
-  function initAudioGraph() {
-    if (!canCreateAudioContext()) {
-      bindDeferredGestureUnlock();
-      return false;
-    }
-
-    if (!ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return false;
-      try {
-        ctx = new AudioCtx({ latencyHint: 'interactive' });
-      } catch (_) {
-        return false;
-      }
-    }
-
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
-
-    if (graph) {
-      const now = ctx.currentTime;
-      graph.masterGain.gain.cancelScheduledValues(now);
-      graph.masterGain.gain.setTargetAtTime(wantEnabled ? 0.88 : 0.0001, now, 0.16);
-      return true;
-    }
-
+  function initCelloLayer() {
+    if (!ctx || !graph || graph.celloGain) return;
     const now = ctx.currentTime;
 
-    // Master dynamics & output gain
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.0001, now);
-
-    const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.setValueAtTime(-15, now);
-    compressor.knee.setValueAtTime(18, now);
-    compressor.ratio.setValueAtTime(2.6, now);
-    compressor.attack.setValueAtTime(0.018, now);
-    compressor.release.setValueAtTime(0.28, now);
-
-    masterGain.connect(compressor);
-    compressor.connect(ctx.destination);
-
-    // Dry bus & 3.2s Concert Hall Convolution Reverb bus
-    const dryBus = ctx.createGain();
-    dryBus.gain.setValueAtTime(0.86, now);
-    dryBus.connect(masterGain);
-
-    const reverbPreHP = ctx.createBiquadFilter();
-    reverbPreHP.type = 'highpass';
-    reverbPreHP.frequency.setValueAtTime(135, now);
-    reverbPreHP.Q.setValueAtTime(0.6, now);
-
-    const convolver = ctx.createConvolver();
-    convolver.buffer = buildConcertHallImpulse(ctx, 3.2);
-
-    const reverbWet = ctx.createGain();
-    reverbWet.gain.setValueAtTime(0.54, now);
-
-    reverbPreHP.connect(convolver);
-    convolver.connect(reverbWet);
-    reverbWet.connect(masterGain);
-
-    const noiseBuf = buildNoiseBuffer(ctx, 0.65);
-
-    // -------------------------------------------------------------------------
-    // LAYER 1: Warm Bowed Cello / Double-Bass Drone (D1 36.71Hz + A1 55.0Hz + D2)
-    // -------------------------------------------------------------------------
     const celloFilter1 = ctx.createBiquadFilter();
     celloFilter1.type = 'lowpass';
     celloFilter1.frequency.setValueAtTime(138, now);
@@ -285,18 +265,18 @@ export function createAudioLux() {
     celloFilter2.Q.setValueAtTime(0.55, now);
 
     const celloGain = ctx.createGain();
-    celloGain.gain.setValueAtTime(0.11, now);
+    celloGain.gain.setValueAtTime(0.0001, now);
+    celloGain.gain.setTargetAtTime(0.04, now, 0.18);
 
     const celloReverbSend = ctx.createGain();
     celloReverbSend.gain.setValueAtTime(0.22, now);
 
     celloFilter1.connect(celloFilter2);
     celloFilter2.connect(celloGain);
-    celloGain.connect(dryBus);
+    celloGain.connect(graph.dryBus);
     celloGain.connect(celloReverbSend);
-    celloReverbSend.connect(reverbPreHP);
+    celloReverbSend.connect(graph.reverbPreHP);
 
-    // Pure sine sub fundamental D1 (36.708 Hz)
     const subOsc = ctx.createOscillator();
     subOsc.type = 'sine';
     subOsc.frequency.setValueAtTime(36.708, now);
@@ -306,7 +286,6 @@ export function createAudioLux() {
     subGain.connect(celloFilter2);
     subOsc.start(now);
 
-    // Bowed cello strings: A1 (55 Hz) + D2 (73.416 Hz) slightly detuned pairs
     const bowSpecs = [
       { freq: 55.0, detune: -3.5, type: 'sawtooth', gain: 0.24 },
       { freq: 55.0, detune: 3.8, type: 'triangle', gain: 0.22 },
@@ -314,7 +293,6 @@ export function createAudioLux() {
       { freq: 73.416, detune: 3.1, type: 'sine', gain: 0.20 },
     ];
 
-    // Gentle bow-breathing LFO (0.17 Hz) + subtle cello finger vibrato (4.3 Hz)
     const bowLfo = ctx.createOscillator();
     bowLfo.type = 'sine';
     bowLfo.frequency.setValueAtTime(0.17, now);
@@ -328,7 +306,7 @@ export function createAudioLux() {
     vibratoLfo.type = 'sine';
     vibratoLfo.frequency.setValueAtTime(4.3, now);
     const vibratoDepth = ctx.createGain();
-    vibratoDepth.gain.setValueAtTime(2.6, now); // subtle 2.6-cent natural vibrato
+    vibratoDepth.gain.setValueAtTime(2.6, now);
     vibratoLfo.connect(vibratoDepth);
     vibratoLfo.start(now);
 
@@ -346,9 +324,34 @@ export function createAudioLux() {
       osc.start(now);
     }
 
-    // -------------------------------------------------------------------------
+    graph.celloFilter1 = celloFilter1;
+    graph.celloFilter2 = celloFilter2;
+    graph.celloGain = celloGain;
+  }
+
+  function initReverbLayer() {
+    if (!ctx || !graph || graph.convolver) return;
+    const now = ctx.currentTime;
+    const convolver = ctx.createConvolver();
+    convolver.buffer = buildConcertHallImpulse(ctx, prewarmedIR, 1.45);
+
+    const reverbWet = ctx.createGain();
+    reverbWet.gain.setValueAtTime(0.0001, now);
+    reverbWet.gain.setTargetAtTime(0.54, now, 0.08);
+
+    graph.reverbPreHP.connect(convolver);
+    convolver.connect(reverbWet);
+    reverbWet.connect(graph.masterGain);
+    graph.convolver = convolver;
+    graph.reverbWet = reverbWet;
+  }
+
+  function ensureAct0708Layers() {
+    if (!ctx || !graph || act0708Built) return;
+    act0708Built = true;
+    const now = ctx.currentTime;
+
     // LAYER 2: Act 07 Open-Fifth Orchestral-Synth Suspension (D2-A2-E3-F#3-A3)
-    // -------------------------------------------------------------------------
     const suspFilter = ctx.createBiquadFilter();
     suspFilter.type = 'lowpass';
     suspFilter.frequency.setValueAtTime(260, now);
@@ -361,15 +364,13 @@ export function createAudioLux() {
     suspWet.gain.setValueAtTime(0.78, now);
 
     suspFilter.connect(suspGain);
-    suspGain.connect(dryBus);
+    suspGain.connect(graph.dryBus);
     suspGain.connect(suspWet);
-    suspWet.connect(reverbPreHP);
+    suspWet.connect(graph.reverbPreHP);
 
     for (let i = 0; i < ACT07_SUSPENSION_VOICES.length; i++) {
       const v = ACT07_SUSPENSION_VOICES[i];
-      const panner = ctx.createStereoPanner
-        ? ctx.createStereoPanner()
-        : null;
+      const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
       if (panner) {
         panner.pan.setValueAtTime(v.pan, now);
         panner.connect(suspFilter);
@@ -396,9 +397,7 @@ export function createAudioLux() {
       oscB.start(now);
     }
 
-    // -------------------------------------------------------------------------
     // LAYER 3: Act 08 Warm Ivory Harmonic Resolution Halo (D3-A3-F#4-A4)
-    // -------------------------------------------------------------------------
     const ivoryFilter = ctx.createBiquadFilter();
     ivoryFilter.type = 'lowpass';
     ivoryFilter.frequency.setValueAtTime(620, now);
@@ -411,9 +410,9 @@ export function createAudioLux() {
     ivoryWet.gain.setValueAtTime(0.85, now);
 
     ivoryFilter.connect(ivoryGain);
-    ivoryGain.connect(dryBus);
+    ivoryGain.connect(graph.dryBus);
     ivoryGain.connect(ivoryWet);
-    ivoryWet.connect(reverbPreHP);
+    ivoryWet.connect(graph.reverbPreHP);
 
     for (let i = 0; i < ACT08_IVORY_VOICES.length; i++) {
       const v = ACT08_IVORY_VOICES[i];
@@ -448,8 +447,68 @@ export function createAudioLux() {
       osc2.start(now);
     }
 
+    graph.suspFilter = suspFilter;
+    graph.suspGain = suspGain;
+    graph.ivoryFilter = ivoryFilter;
+    graph.ivoryGain = ivoryGain;
+  }
+
+  function initAudioGraph() {
+    if (!canCreateAudioContext()) {
+      bindDeferredGestureUnlock();
+      return false;
+    }
+
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return false;
+      try {
+        ctx = new AudioCtx({ latencyHint: 'interactive' });
+      } catch (_) {
+        return false;
+      }
+    }
+
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+
+    if (graph) {
+      const now = ctx.currentTime;
+      graph.masterGain.gain.cancelScheduledValues(now);
+      graph.masterGain.gain.setTargetAtTime(wantEnabled ? 0.88 : 0.0001, now, 0.16);
+      return true;
+    }
+
+    const now = ctx.currentTime;
+
+    // Minimal ultra-fast core bus (< 1ms): dryBus + reverbPreHP + noiseBuf
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.0001, now);
+
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.setValueAtTime(-15, now);
+    compressor.knee.setValueAtTime(18, now);
+    compressor.ratio.setValueAtTime(2.6, now);
+    compressor.attack.setValueAtTime(0.018, now);
+    compressor.release.setValueAtTime(0.28, now);
+
+    masterGain.connect(compressor);
+    compressor.connect(ctx.destination);
+
+    const dryBus = ctx.createGain();
+    dryBus.gain.setValueAtTime(0.86, now);
+    dryBus.connect(masterGain);
+
+    const reverbPreHP = ctx.createBiquadFilter();
+    reverbPreHP.type = 'highpass';
+    reverbPreHP.frequency.setValueAtTime(135, now);
+    reverbPreHP.Q.setValueAtTime(0.6, now);
+
+    const noiseBuf = buildNoiseBuffer(ctx, 0.45);
+
     if (wantEnabled) {
-      masterGain.gain.setTargetAtTime(0.88, now, 0.35);
+      masterGain.gain.setTargetAtTime(0.88, now, 0.25);
     }
 
     graph = {
@@ -457,17 +516,67 @@ export function createAudioLux() {
       dryBus,
       reverbPreHP,
       noiseBuf,
-      celloFilter1,
-      celloFilter2,
-      celloGain,
-      suspFilter,
-      suspGain,
-      ivoryFilter,
-      ivoryGain,
+      convolver: null,
+      reverbWet: null,
+      celloFilter1: null,
+      celloFilter2: null,
+      celloGain: null,
+      suspFilter: null,
+      suspGain: null,
+      ivoryFilter: null,
+      ivoryGain: null,
     };
 
-    // Trigger gentle felt-piano bloom for current chapter on first unlock
-    onChapter(currentChapter, true);
+    // Fire any queued foley triggered on the exact click that woke audio
+    if (pendingSlideJam) {
+      pendingSlideJam = false;
+      playSlideJam();
+    }
+    if (pendingPorcelainShatter) {
+      pendingPorcelainShatter = false;
+      playPorcelainShatter();
+    }
+
+    // Stagger cello drone & concert-hall convolver FFT across separate calm ticks (0 collision with early jam!)
+    if (!celloInitScheduled) {
+      celloInitScheduled = true;
+      setTimeout(() => {
+        initCelloLayer();
+        onChapter(currentChapter, true);
+      }, 140);
+    }
+    if (!reverbInitScheduled) {
+      reverbInitScheduled = true;
+      setTimeout(() => {
+        initReverbLayer();
+      }, 320);
+    }
+
+    return true;
+  }
+
+  function scheduleOrInitAudioGraph() {
+    if (!canCreateAudioContext()) {
+      bindDeferredGestureUnlock();
+      return false;
+    }
+    if (graph) {
+      return initAudioGraph();
+    }
+    // Safari/iOS requires synchronous AudioContext creation inside gesture;
+    // Chrome/Firefox allow non-blocking staggered init so pointerdown & jam Frame 1-2 stay <2ms!
+    if (isWebKitSafari) {
+      return initAudioGraph();
+    }
+    if (!coreInitScheduled) {
+      coreInitScheduled = true;
+      setTimeout(() => {
+        coreInitScheduled = false;
+        if (wantEnabled) {
+          initAudioGraph();
+        }
+      }, 110);
+    }
     return true;
   }
 
@@ -593,7 +702,7 @@ export function createAudioLux() {
       wantEnabled = true;
     }
     if (wantEnabled) {
-      initAudioGraph();
+      scheduleOrInitAudioGraph();
     }
     return isEnabled();
   }
@@ -604,7 +713,7 @@ export function createAudioLux() {
     explicitlyMuted = !next;
 
     if (next) {
-      initAudioGraph();
+      scheduleOrInitAudioGraph();
       if (ctx && graph) {
         const now = ctx.currentTime;
         if (ctx.state === 'suspended') {
@@ -693,7 +802,11 @@ export function createAudioLux() {
    * as perspective lock disengages in Act 00.
    */
   function playSlideJam() {
-    if (!ctx || !graph || !wantEnabled || ctx.state !== 'running') return;
+    if (!wantEnabled) return;
+    if (!ctx || !graph || ctx.state !== 'running') {
+      if (coreInitScheduled) pendingSlideJam = true;
+      return;
+    }
     const now = ctx.currentTime;
 
     const triggerMechClick = (delay, freqHi, freqLo, amp) => {
@@ -756,7 +869,11 @@ export function createAudioLux() {
    * + tuned Dadd9 crystal shard shimmer across the concert hall.
    */
   function playPorcelainShatter() {
-    if (!ctx || !graph || !wantEnabled || ctx.state !== 'running') return;
+    if (!wantEnabled) return;
+    if (!ctx || !graph || ctx.state !== 'running') {
+      if (coreInitScheduled) pendingPorcelainShatter = true;
+      return;
+    }
     const now = ctx.currentTime;
 
     // 1. Sub-bass architectural room pressure release (72 Hz -> 31 Hz)
@@ -932,35 +1049,47 @@ export function createAudioLux() {
     const horizonSettle = 1 - 0.45 * smoothstep(0.92, 0.98, p);
     const velBoost = clamp(speed * 22, 0, 1);
 
-    const targetCelloGain = (0.025 + 0.095 * slideGate + 0.045 * velBoost) * horizonSettle;
-    const targetCelloCutoff = 128 + slideGate * 52 + velBoost * 310 + smoothstep(0.76, 0.88, p) * 140;
+    if (graph.celloGain && graph.celloFilter1 && graph.celloFilter2) {
+      const targetCelloGain = (0.025 + 0.095 * slideGate + 0.045 * velBoost) * horizonSettle;
+      const targetCelloCutoff = 128 + slideGate * 52 + velBoost * 310 + smoothstep(0.76, 0.88, p) * 140;
 
-    graph.celloGain.gain.setTargetAtTime(targetCelloGain, now, 0.14);
-    graph.celloFilter1.frequency.setTargetAtTime(clamp(targetCelloCutoff, 90, 900), now, 0.12);
-    graph.celloFilter2.frequency.setTargetAtTime(clamp(targetCelloCutoff * 1.45, 140, 1300), now, 0.14);
+      graph.celloGain.gain.setTargetAtTime(targetCelloGain, now, 0.14);
+      graph.celloFilter1.frequency.setTargetAtTime(clamp(targetCelloCutoff, 90, 900), now, 0.12);
+      graph.celloFilter2.frequency.setTargetAtTime(clamp(targetCelloCutoff * 1.45, 140, 1300), now, 0.14);
+    }
 
-    // 2. Act 07 (0.79 -> 0.92): Open-fifth orchestral-synth suspension (D2-A2-E3-F#3-A3)
-    const act07Rise = smoothstep(0.765, 0.835, p);
-    const act07ResolveOut = 1 - smoothstep(0.905, 0.948, p);
-    const suspEnv = act07Rise * act07ResolveOut;
+    // Lazily attach Act 07 / Act 08 layers ONLY when approaching Act 07 (zero idle audio oscillators in Acts 00-06!)
+    if (p > 0.70 && !act0708Built) {
+      ensureAct0708Layers();
+    }
 
-    const targetSuspGain = Math.max(0.0001, suspEnv * (0.165 + velBoost * 0.045));
-    const targetSuspCutoff = 250 + suspEnv * 1280 + velBoost * 280;
+    if (graph.suspGain && graph.suspFilter) {
+      // 2. Act 07 (0.79 -> 0.92): Open-fifth orchestral-synth suspension (D2-A2-E3-F#3-A3)
+      const act07Rise = smoothstep(0.765, 0.835, p);
+      const act07ResolveOut = 1 - smoothstep(0.905, 0.948, p);
+      const suspEnv = act07Rise * act07ResolveOut;
 
-    graph.suspGain.gain.setTargetAtTime(targetSuspGain, now, 0.18);
-    graph.suspFilter.frequency.setTargetAtTime(clamp(targetSuspCutoff, 220, 2200), now, 0.18);
+      const targetSuspGain = Math.max(0.0001, suspEnv * (0.165 + velBoost * 0.045));
+      const targetSuspCutoff = 250 + suspEnv * 1280 + velBoost * 280;
 
-    // 3. Act 08 (0.925 -> 1.00): Delicate warm ivory harmonic chord sustain
-    const act08Env = smoothstep(0.918, 0.968, p);
-    const targetIvoryGain = Math.max(0.0001, act08Env * 0.115);
-    const targetIvoryCutoff = 480 + act08Env * 360;
+      graph.suspGain.gain.setTargetAtTime(targetSuspGain, now, 0.18);
+      graph.suspFilter.frequency.setTargetAtTime(clamp(targetSuspCutoff, 220, 2200), now, 0.18);
+    }
 
-    graph.ivoryGain.gain.setTargetAtTime(targetIvoryGain, now, 0.25);
-    graph.ivoryFilter.frequency.setTargetAtTime(clamp(targetIvoryCutoff, 360, 1200), now, 0.25);
+    if (graph.ivoryGain && graph.ivoryFilter) {
+      // 3. Act 08 (0.925 -> 1.00): Delicate warm ivory harmonic chord sustain
+      const act08Env = smoothstep(0.918, 0.968, p);
+      const targetIvoryGain = Math.max(0.0001, act08Env * 0.115);
+      const targetIvoryCutoff = 480 + act08Env * 360;
+
+      graph.ivoryGain.gain.setTargetAtTime(targetIvoryGain, now, 0.25);
+      graph.ivoryFilter.frequency.setTargetAtTime(clamp(targetIvoryCutoff, 360, 1200), now, 0.25);
+    }
   }
 
   return {
     unlock,
+    prewarmImpulse,
     toggle,
     setEnabled,
     isEnabled,

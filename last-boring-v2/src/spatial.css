@@ -42,9 +42,9 @@ body.lang-en {
 
 body.lang-zh {
   --font-display: 'Noto Serif SC', 'Songti SC', 'STSong', 'Source Han Serif SC', 'Instrument Serif', serif;
-  --font-editorial: 'LB Raleway', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'LB DM Sans', sans-serif;
-  --font-mono: 'JetBrains Mono', 'Noto Sans SC', 'PingFang SC', ui-monospace, monospace;
+  --font-editorial: 'LB Raleway', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+  --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', 'LB DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', 'PingFang SC', 'Noto Sans CJK SC', ui-monospace, monospace;
 }
 
 *,
@@ -111,6 +111,28 @@ body {
 #slide-curtain.is-revealed-fast {
   opacity: 0;
   transition: none;
+}
+
+/* Instant first-paint Slide 0 shell (<100ms cold FCP, 0px shift handoff to CSS3DRenderer) */
+#boot-slide0-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background: var(--slide-paper);
+  overflow: hidden;
+}
+
+#boot-slide0-shell .slide0-sheet {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center center;
+  transform: translate(-50%, -50%) scale(var(--boot-slide-scale, 1));
+}
+
+html.lb-hash-jump #slide-curtain,
+html.lb-hash-jump #boot-slide0-shell {
+  display: none !important;
 }
 
 #css3d-layer {
@@ -332,6 +354,7 @@ body.lang-zh .sp-body {
   line-height: 1.8;
   letter-spacing: 0.02em;
   line-break: strict;
+  text-wrap: auto;
 }
 
 .sp-caption {
@@ -763,6 +786,7 @@ body.lang-zh .sp-milestone-place {
 body.lang-zh .sp-milestone-note {
   font-size: 13.5px;
   line-height: 1.54;
+  text-wrap: auto;
 }
 
 /* Act 02 Spatial Tier Callouts (Swiss right-aligned architectural blueprint column) */

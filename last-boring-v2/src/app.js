@@ -18,8 +18,6 @@ import {
   CAMERA_WAYPOINTS,
   SPATIAL_ANCHORS,
 } from './choreography.js';
-import { CONTENT_EN } from './content-en.js';
-import { CONTENT_ZH } from './content-zh.js';
 import { createPBRWorld } from './pbr-world.js';
 import { createScaleHorizon } from './scale-horizon.js';
 import { createSpatialDOM } from './spatial-dom.js';
@@ -298,7 +296,10 @@ const OpticalGradeShader = {
  * ========================================================================== */
 
 const lang = window.__LB_LANG__ === 'zh' ? 'zh' : 'en';
-const content = lang === 'zh' ? CONTENT_ZH : CONTENT_EN;
+const content =
+  lang === 'zh'
+    ? (await import('./content-zh.js')).CONTENT_ZH
+    : (await import('./content-en.js')).CONTENT_EN;
 
 const webglLayer = document.getElementById('webgl-layer') || document.body;
 const css3dLayer = document.getElementById('css3d-layer') || document.body;
@@ -307,8 +308,10 @@ const chromeRoot = document.getElementById('whisper-chrome') || document.body;
 function readViewport() {
   const w = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1440);
   const h = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 900);
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  return { w, h, dpr, aspect: w / h };
+  const aspect = w / h;
+  const isCompact = w < 960 || aspect < 1.15;
+  const dpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.5 : 2);
+  return { w, h, dpr, aspect, isCompact };
 }
 
 let vp = readViewport();
@@ -320,6 +323,8 @@ const renderer = new THREE.WebGLRenderer({
   stencil: false,
   depth: true,
 });
+// Eliminate synchronous gl.getProgramInfoLog() pipeline flushes during shader linking (~30ms savings!)
+renderer.debug.checkShaderErrors = false;
 renderer.setPixelRatio(vp.dpr);
 renderer.setSize(vp.w, vp.h);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -340,13 +345,14 @@ scene.fog = new THREE.FogExp2(0x060709, 0.011);
 // 3. PerspectiveCamera (matrixWorld updated explicitly once per frame before both renderers)
 const camera = new THREE.PerspectiveCamera(40, vp.aspect, 0.25, 9200);
 
-// 4. EffectComposer: 4x MSAA HalfFloat HDR Target -> RenderPass -> UnrealBloomPass(0.36, 0.52, 0.86) -> OpticalGradePass
+// 4. EffectComposer: Adaptive MSAA (2x Mobile / 4x Desktop) HalfFloat HDR Target -> RenderPass -> UnrealBloomPass -> OpticalGradePass
+const msaaSamples = renderer.capabilities.isWebGL2 ? (vp.isCompact ? 2 : 4) : 0;
 const msaaTarget = new THREE.WebGLRenderTarget(
   Math.max(1, Math.floor(vp.w * vp.dpr)),
   Math.max(1, Math.floor(vp.h * vp.dpr)),
   {
     type: THREE.HalfFloatType,
-    samples: renderer.capabilities.isWebGL2 ? 4 : 0,
+    samples: msaaSamples,
   }
 );
 const composer = new EffectComposer(renderer, msaaTarget);
@@ -395,17 +401,24 @@ css3dLayer.appendChild(cssRenderer.domElement);
  * MASTER STATE & HASH-PROGRESS RESTORATION
  * ========================================================================== */
 
-const cameraSpline = buildCameraSpline(CAMERA_WAYPOINTS);
-const audio = createAudioLux();
-const pbrWorld = createPBRWorld(scene, renderer);
-const scaleHorizon = createScaleHorizon(scene);
-
 const initialHashP = parseHashProgress(window.location.hash);
 const startInShattered = initialHashP !== null && initialHashP >= 0.085;
 const startMidShatter =
   initialHashP !== null && initialHashP > 0.032 && initialHashP < 0.085;
 const startInJam =
   initialHashP !== null && initialHashP > 0.002 && initialHashP <= 0.032;
+const isColdSlide0Start = initialHashP === null || initialHashP <= 0.002;
+
+const cameraSpline = buildCameraSpline(CAMERA_WAYPOINTS);
+const audio = createAudioLux();
+const pbrWorld = createPBRWorld(scene, renderer, {
+  isCompact: vp.isCompact,
+  deferBuild: isColdSlide0Start,
+});
+const scaleHorizon = createScaleHorizon(scene, {
+  isCompact: vp.isCompact,
+  deferBuild: isColdSlide0Start,
+});
 
 const state = {
   progress: initialHashP !== null ? initialHashP : 0.0,
@@ -461,11 +474,322 @@ if (state.slidePhase === 'shattered') {
 }
 
 /* ============================================================================
+ * TIME-SLICED BACKGROUND BUILD & WEBGL2 GPU PRE-WARMING ENGINE
+ * Runs behind opaque #slide-curtain during Slide 0 dwell (1 small slice/frame)
+ * using KHR_parallel_shader_compile (compileAsync) + 16x16 HalfFloat MSAA PSO
+ * warm draws so ZERO shaders compile mid-shatter or on Act 01-08 entry!
+ * ========================================================================== */
+
+let criticalWarmReady = !isColdSlide0Start;
+let allWarmReady = !isColdSlide0Start;
+let composerWarmed = !isColdSlide0Start;
+let fontsSettled = false;
+
+if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    fontsSettled = true;
+  }).catch(() => {
+    fontsSettled = true;
+  });
+} else {
+  fontsSettled = true;
+}
+// Cap font wait so slow CJK/CDN connections never stall Slide 0 auto-jam
+setTimeout(() => {
+  fontsSettled = true;
+}, 1100);
+
+let warmTarget = null;
+function getWarmTarget() {
+  if (!warmTarget) {
+    warmTarget = new THREE.WebGLRenderTarget(16, 16, {
+      type: THREE.HalfFloatType,
+      samples: msaaSamples,
+    });
+  }
+  return warmTarget;
+}
+
+function disposeWarmTarget() {
+  if (warmTarget) {
+    warmTarget.dispose();
+    warmTarget = null;
+  }
+}
+
+function compileBatchAsync(batch) {
+  if (!batch || !batch.targets || batch.targets.length === 0) {
+    return Promise.resolve();
+  }
+  const target = getWarmTarget();
+  const prevTarget = renderer.getRenderTarget();
+  batch.prepare?.();
+  renderer.setRenderTarget(target);
+  const promises = [];
+  for (let i = 0; i < batch.targets.length; i++) {
+    promises.push(renderer.compileAsync(batch.targets[i], camera, scene));
+  }
+  renderer.setRenderTarget(prevTarget);
+  batch.restore?.();
+  return Promise.all(promises).catch(() => {});
+}
+
+function drawBatchOffscreenWarm(batch) {
+  if (!batch || !batch.targets || batch.targets.length === 0) return;
+  const target = getWarmTarget();
+  const prevTarget = renderer.getRenderTarget();
+
+  // Save visibility of pbrWorld & scaleHorizon top-level non-light children
+  const savedTop = [];
+  const stashChildren = (grp) => {
+    if (!grp) return;
+    for (let i = 0; i < grp.children.length; i++) {
+      const ch = grp.children[i];
+      if (ch.isLight) continue;
+      savedTop.push([ch, ch.visible]);
+      ch.visible = false;
+    }
+  };
+  stashChildren(pbrWorld.group);
+  stashChildren(scaleHorizon.group);
+
+  // Reveal ONLY batch.targets & all their descendants with frustumCulled=false for 16x16 PSO + VBO upload
+  const savedNodes = [];
+  for (let i = 0; i < batch.targets.length; i++) {
+    const rootObj = batch.targets[i];
+    let p = rootObj.parent;
+    while (p && p !== scene) {
+      savedNodes.push([p, p.visible, p.frustumCulled]);
+      p.visible = true;
+      p = p.parent;
+    }
+    rootObj.traverse((node) => {
+      savedNodes.push([node, node.visible, node.frustumCulled]);
+      node.visible = true;
+      node.frustumCulled = false;
+    });
+  }
+
+  batch.prepare?.();
+  renderer.setRenderTarget(target);
+  renderer.clear();
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(prevTarget);
+  batch.restore?.();
+
+  for (let i = savedNodes.length - 1; i >= 0; i--) {
+    const [node, vis, fc] = savedNodes[i];
+    node.visible = vis;
+    node.frustumCulled = fc;
+  }
+  for (let i = savedTop.length - 1; i >= 0; i--) {
+    const [ch, vis] = savedTop[i];
+    ch.visible = vis;
+  }
+}
+
+function mergeBatches(a, b) {
+  const targets = [...(a?.targets || []), ...(b?.targets || [])];
+  return {
+    targets,
+    prepare() {
+      a?.prepare?.();
+      b?.prepare?.();
+    },
+    restore() {
+      b?.restore?.();
+      a?.restore?.();
+    },
+  };
+}
+
+function compilePostPassesAsync() {
+  const quadGeo = new THREE.PlaneGeometry(2, 2);
+  const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  const rtScene = new THREE.Scene();
+  const rtMats = [
+    bloomPass.materialHighPassFilter,
+    ...(bloomPass.separableBlurMaterials || []),
+    bloomPass.compositeMaterial,
+    bloomPass.materialCopy,
+    composer.copyPass?.material,
+  ].filter(Boolean);
+  for (let i = 0; i < rtMats.length; i++) {
+    rtScene.add(new THREE.Mesh(quadGeo, rtMats[i]));
+  }
+
+  const screenScene = new THREE.Scene();
+  if (opticalGradePass.material) {
+    screenScene.add(new THREE.Mesh(quadGeo, opticalGradePass.material));
+  }
+
+  const prevTarget = renderer.getRenderTarget();
+  const target = getWarmTarget();
+  renderer.setRenderTarget(target);
+  const p1 = renderer.compileAsync(rtScene, orthoCam, rtScene);
+  renderer.setRenderTarget(null);
+  const p2 = renderer.compileAsync(screenScene, orthoCam, screenScene);
+  renderer.setRenderTarget(prevTarget);
+
+  return Promise.all([p1, p2])
+    .catch(() => {})
+    .finally(() => {
+      quadGeo.dispose();
+    });
+}
+
+let cachedBatches = {};
+let warmStepIdx = isColdSlide0Start ? 0 : 999;
+let warmAsyncPending = false;
+
+const WARM_PIPELINE = [
+  // Phase 1: Critical Path FIRST (micro-sliced <=12ms each -> silky 60fps even during idle!)
+  () => { pbrWorld.initEnvPrepare(); },
+  () => { pbrWorld.initEnvTexture(); },
+  () => { pbrWorld.initEnv(); },
+  () => { pbrWorld.initMaterials(); },
+  () => { pbrWorld.initCore(); },
+  () => compilePostPassesAsync(),
+  () => {
+    pbrWorld.initAct00();
+    scaleHorizon.initDust();
+  },
+  () => {
+    cachedBatches.a0 = mergeBatches(
+      pbrWorld.getWarmupBatch('act00'),
+      scaleHorizon.getWarmupBatch('dust')
+    );
+    return compileBatchAsync(cachedBatches.a0);
+  },
+  () => {
+    drawBatchOffscreenWarm(cachedBatches.a0);
+    cachedBatches.a0 = null;
+  },
+  () => {
+    if (!composerWarmed) {
+      composer.render();
+      composerWarmed = true;
+    }
+  },
+  () => { pbrWorld.initAct01(); },
+  () => {
+    cachedBatches.a1 = pbrWorld.getWarmupBatch('act01');
+    return compileBatchAsync(cachedBatches.a1);
+  },
+  () => {
+    drawBatchOffscreenWarm(cachedBatches.a1);
+    cachedBatches.a1 = null;
+    criticalWarmReady = true;
+  },
+  () => { spatialDOM.prepareLayoutGroup('act01'); },
+
+  // Phase 2: Granular Downstream Acts 02-08 + Compact Groups (<12ms per slice even at 4x CPU!)
+  () => { pbrWorld.initAct02And03(); },
+  () => {
+    cachedBatches.a23 = pbrWorld.getWarmupBatch('act02_03');
+    return compileBatchAsync(cachedBatches.a23);
+  },
+  () => {
+    drawBatchOffscreenWarm(cachedBatches.a23);
+    cachedBatches.a23 = null;
+  },
+  () => { spatialDOM.prepareLayoutGroup('act02_03'); },
+
+  () => { pbrWorld.initAct04SeedGyro(); },
+  () => { pbrWorld.initAct04FloraSonica(); },
+  () => {
+    cachedBatches.a4a = pbrWorld.getWarmupBatch('act04a');
+    return compileBatchAsync(cachedBatches.a4a);
+  },
+  () => {
+    drawBatchOffscreenWarm(cachedBatches.a4a);
+    cachedBatches.a4a = null;
+  },
+  () => { spatialDOM.prepareLayoutGroup('act04a'); },
+
+  () => { pbrWorld.initAct04VrAst(); },
+  () => { pbrWorld.initAct04Acemap(); },
+  () => { pbrWorld.initAct05And06(); },
+  () => {
+    cachedBatches.a4b = pbrWorld.getWarmupBatch('act04b_06');
+    return compileBatchAsync(cachedBatches.a4b);
+  },
+  () => {
+    drawBatchOffscreenWarm(cachedBatches.a4b);
+    cachedBatches.a4b = null;
+  },
+  () => { spatialDOM.prepareLayoutGroup('act04b'); },
+  () => { spatialDOM.prepareLayoutGroup('act05_06'); },
+
+  () => { scaleHorizon.initPlanetAndRings(); },
+  () => { scaleHorizon.initShardsPart1(); },
+  () => { scaleHorizon.initShardsPart2(); },
+  () => {
+    cachedBatches.hor = scaleHorizon.getWarmupBatch('horizon');
+    return compileBatchAsync(cachedBatches.hor);
+  },
+  () => {
+    drawBatchOffscreenWarm(cachedBatches.hor);
+    cachedBatches.hor = null;
+  },
+  () => { spatialDOM.prepareLayoutGroup('act07_08'); },
+  () => { audio.prewarmImpulse(); },
+  () => {
+    disposeWarmTarget();
+    allWarmReady = true;
+  },
+];
+
+function ensureCriticalBuiltSync() {
+  pbrWorld.initEnvPrepare();
+  pbrWorld.initEnvTexture();
+  pbrWorld.initEnv();
+  pbrWorld.initMaterials();
+  pbrWorld.initCore();
+  pbrWorld.initAct00And01();
+  scaleHorizon.initDust();
+  // Do NOT skip async compile/warm steps so Act 00/01 still warm cleanly during jam!
+  if (warmStepIdx < 5) warmStepIdx = 5;
+}
+
+function ensureAllBuiltSync() {
+  pbrWorld.ensureAllBuilt();
+  scaleHorizon.ensureAllBuilt();
+  spatialDOM.prepareWorldLayout();
+  criticalWarmReady = true;
+  allWarmReady = true;
+  composerWarmed = true;
+  warmStepIdx = WARM_PIPELINE.length;
+  disposeWarmTarget();
+}
+
+function pumpWarmPipeline() {
+  if (allWarmReady || warmAsyncPending || warmStepIdx >= WARM_PIPELINE.length) return;
+  // Pause non-critical Act 02-08 warmup during the high-motion jam -> shatter dive,
+  // while still letting Act 00/01 critical async compile finish if user clicked early!
+  if (criticalWarmReady && (state.slidePhase === 'jam' || (state.slidePhase === 'shattered' && state.progress < 0.115))) {
+    return;
+  }
+  const fn = WARM_PIPELINE[warmStepIdx++];
+  const res = fn();
+  if (res && typeof res.then === 'function') {
+    warmAsyncPending = true;
+    res.then(() => {
+      warmAsyncPending = false;
+    });
+  }
+}
+
+/* ============================================================================
  * ACT 00 3-BEAT CHOREOGRAPHY & NAVIGATION CONTROLLERS
  * ========================================================================== */
 
 function enterSlideJam() {
   if (state.slidePhase !== 'idle') return;
+  if (!criticalWarmReady) {
+    ensureCriticalBuiltSync();
+  }
   state.slidePhase = 'jam';
   state.jamElapsed = 0.0;
   state.lastTickStep = -1;
@@ -477,6 +801,12 @@ function enterSlideJam() {
 
 function triggerBreak(destinationT = CHAPTERS[1].stop) {
   const dest = clamp(Number.isFinite(destinationT) ? destinationT : CHAPTERS[1].stop, 0.088, 1.0);
+  if (!criticalWarmReady) {
+    ensureCriticalBuiltSync();
+  }
+  if (dest > 0.16 && !allWarmReady) {
+    ensureAllBuiltSync();
+  }
   if (state.slidePhase !== 'shattered') {
     state.slidePhase = 'shattered';
     state.typedRatio = 1.0;
@@ -501,6 +831,9 @@ function triggerBreak(destinationT = CHAPTERS[1].stop) {
 
 function setProgress(pRaw, immediate = false) {
   const p = clamp(Number(pRaw) || 0, 0, 1);
+  if (p > 0.002 && !allWarmReady) {
+    ensureAllBuiltSync();
+  }
   state.autoPlaying = false;
   state.shatterGlideActive = false;
   state.detentArmed = false;
@@ -561,6 +894,9 @@ function selectChapter(chapterIdx) {
   if (idx === 0) {
     replay();
     return;
+  }
+  if (!allWarmReady) {
+    ensureAllBuiltSync();
   }
   state.autoPlaying = false;
   state.shatterGlideActive = false;
@@ -669,6 +1005,9 @@ const spatialDOM = createSpatialDOM({
       if (target <= 0.002 && state.slidePhase === 'shattered') {
         replay();
         return;
+      }
+      if (target > 0.032 && !allWarmReady) {
+        ensureAllBuiltSync();
       }
       if (target > 0.032 && state.slidePhase !== 'shattered') {
         state.slidePhase = 'shattered';
@@ -1078,8 +1417,19 @@ function stepAndRender(dt, immediateSync = false) {
   if (!immediateSync) {
     if (state.slidePhase === 'idle' && state.autoIntroArmed) {
       state.idleElapsed += dt;
-      if (state.idleElapsed >= 1.35) {
+      // Honor early user click on the HTML first-paint shell as soon as critical Act 00+01 shaders are warm
+      if (window.__LB_EARLY_INTERACT__ && (criticalWarmReady || state.idleElapsed >= 0.45)) {
+        window.__LB_EARLY_INTERACT__ = false;
         enterSlideJam();
+      } else {
+        // Calm opening dwell (2.0s) while background WebGL2 pre-warm & fonts settle silently behind paper
+        const readyToAutoJam =
+          (allWarmReady && fontsSettled && state.idleElapsed >= 2.0) ||
+          (allWarmReady && state.idleElapsed >= 2.5) ||
+          state.idleElapsed >= 3.2;
+        if (readyToAutoJam) {
+          enterSlideJam();
+        }
       }
     } else if (state.slidePhase === 'jam') {
       if (state.autoIntroArmed) {
@@ -1233,7 +1583,7 @@ function stepAndRender(dt, immediateSync = false) {
   }
 
   // Smooth pointer parallax (±0.32 world units desktop, subtly attenuated on compact; strictly zero at t < 0.02!)
-  const isCompact = vp.w < 960 || vp.aspect < 1.15;
+  const isCompact = vp.isCompact;
   state.pointerSmoothX = damp(state.pointerSmoothX, state.pointerTargetX, 5.5, dt);
   state.pointerSmoothY = damp(state.pointerSmoothY, state.pointerTargetY, 5.5, dt);
   const parallaxMask = smoothstep(0.02, 0.048, state.progress);
@@ -1375,25 +1725,37 @@ function stepAndRender(dt, immediateSync = false) {
   // ---------------------------------------------------------------------------
   const absSpeedNorm = clamp(Math.abs(state.velocity) * 6.5, 0, 1);
 
-  pbrWorld.update({
-    time: state.time,
-    dt,
-    progress: state.progress,
-    slideBreakAmount: state.slideBreakAmount,
-    mouseRayOrigin,
-    mouseRayDir,
-    cameraPos: camera.position,
-  });
+  // Ensure downstream acts exist before scrolling past Act 01 if user clicked early
+  if (state.progress > 0.13 && !allWarmReady) {
+    ensureAllBuiltSync();
+  }
 
-  scaleHorizon.update({
-    time: state.time,
-    dt,
-    progress: state.progress,
-    velocity: state.velocity,
-    mouseRayOrigin,
-    mouseRayDir,
-    cameraPos: camera.position,
-  });
+  // Skip redundant WebGL world & post-process work while opaque #slide-curtain covers canvas on Slide 0 idle!
+  const canvasOccluded =
+    state.slidePhase === 'idle' && state.progress < 0.0005 && (composerWarmed || isColdSlide0Start);
+
+  if (!canvasOccluded) {
+    pbrWorld.update({
+      time: state.time,
+      dt,
+      progress: state.progress,
+      slideBreakAmount: state.slideBreakAmount,
+      mouseRayOrigin,
+      mouseRayDir,
+      cameraPos: camera.position,
+      isCompact,
+    });
+
+    scaleHorizon.update({
+      time: state.time,
+      dt,
+      progress: state.progress,
+      velocity: state.velocity,
+      mouseRayOrigin,
+      mouseRayDir,
+      cameraPos: camera.position,
+    });
+  }
 
   spatialDOM.update({
     time: state.time,
@@ -1418,16 +1780,19 @@ function stepAndRender(dt, immediateSync = false) {
   // ---------------------------------------------------------------------------
   // 7. Post-Processing Uniforms & Synchronized Dual-Renderer Draw
   // ---------------------------------------------------------------------------
-  opticalGradePass.uniforms.uTime.value = state.time;
-  opticalGradePass.uniforms.uVelocity.value = absSpeedNorm;
-  opticalGradePass.uniforms.uExposure.value = renderer.toneMappingExposure;
-  opticalGradePass.uniforms.uVignette.value = lerp(
-    0.06,
-    0.29,
-    smoothstep(0.005, 0.035, state.progress)
-  );
+  if (!canvasOccluded) {
+    opticalGradePass.uniforms.uTime.value = state.time;
+    opticalGradePass.uniforms.uVelocity.value = absSpeedNorm;
+    opticalGradePass.uniforms.uExposure.value = renderer.toneMappingExposure;
+    opticalGradePass.uniforms.uVignette.value = lerp(
+      0.06,
+      0.29,
+      smoothstep(0.005, 0.035, state.progress)
+    );
+    composer.render();
+    composerWarmed = true;
+  }
 
-  composer.render();
   cssRenderer.render(cssScene, camera);
 }
 
@@ -1437,11 +1802,13 @@ function animate(nowMs) {
   requestAnimationFrame(animate);
   const rawDt = (nowMs - lastRafMs) * 0.001;
   lastRafMs = nowMs;
-  const dt = clamp(rawDt, 0.0005, 0.05);
+  const maxDt = state.progress < 0.125 ? 0.035 : 0.05;
+  const dt = clamp(rawDt, 0.0005, maxDt);
   if (rawDt > 0.001) {
     state.fps = damp(state.fps, 1 / rawDt, 4.0, dt);
   }
   stepAndRender(dt, false);
+  pumpWarmPipeline();
 }
 
 /* ============================================================================
@@ -1476,10 +1843,19 @@ window.__LAST_BORING_V2__ = {
       cameraBank: state.currentBank,
       fogDensity: scene.fog ? scene.fog.density : 0,
       fps: Math.round(state.fps),
+      warmReady: allWarmReady,
+      criticalWarmReady,
+      warmProgress: Number(clamp(warmStepIdx / WARM_PIPELINE.length, 0, 1).toFixed(2)),
     };
   },
 };
 
-// Render initial synchronous frame so Frame 0 has zero layout or matrix flash
+// Render initial synchronous frame so Frame 0 has zero layout or matrix flash,
+// then atomically hand off from the instant HTML first-paint Slide 0 shell (0px shift!)
 stepAndRender(0.016, true);
+const bootShellEl = document.getElementById('boot-slide0-shell');
+if (bootShellEl) {
+  bootShellEl.remove();
+}
+lastRafMs = performance.now();
 requestAnimationFrame(animate);

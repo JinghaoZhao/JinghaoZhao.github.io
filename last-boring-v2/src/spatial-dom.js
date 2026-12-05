@@ -319,9 +319,9 @@ export function createSpatialDOM({
           <div class="slide0-override" aria-live="polite">
             <div class="slide0-jam-badge">${escapeHtml(s0.jamNotice)}</div>
             <div class="slide0-override-lines">
-              <div class="slide0-override-line" data-line="0"></div>
-              <div class="slide0-override-line" data-line="1"></div>
-              <div class="slide0-override-line" data-line="2"></div>
+              <div class="slide0-override-line" data-line="0"><span class="slide0-override-text"></span><span class="slide0-caret" aria-hidden="true" style="display:none">▍</span></div>
+              <div class="slide0-override-line" data-line="1"><span class="slide0-override-text"></span><span class="slide0-caret" aria-hidden="true" style="display:none">▍</span></div>
+              <div class="slide0-override-line" data-line="2"><span class="slide0-override-text"></span><span class="slide0-caret" aria-hidden="true" style="display:none">▍</span></div>
             </div>
           </div>
         </div>
@@ -339,6 +339,12 @@ export function createSpatialDOM({
   const slideBulletTextEls = Array.from(slideOuter.querySelectorAll('.slide0-bullet-text'));
   const slideOverrideLineEls = Array.from(
     slideOuter.querySelectorAll('.slide0-override-line')
+  );
+  const slideOverrideTextEls = slideOverrideLineEls.map((el) =>
+    el.querySelector('.slide0-override-text')
+  );
+  const slideOverrideCaretEls = slideOverrideLineEls.map((el) =>
+    el.querySelector('.slide0-caret')
   );
 
   slideSheetEl.style.pointerEvents = 'auto';
@@ -363,6 +369,7 @@ export function createSpatialDOM({
   let lastTypedChars = -1;
   let lastStrikeBucket = -1;
   let curtainFast = false;
+  let hashJumpCleared = false;
 
   function updateSlide0(progress, slidePhase, typedRatio) {
     const isShattered = slidePhase === 'shattered' || progress > 0.032;
@@ -376,6 +383,10 @@ export function createSpatialDOM({
     if (shouldRevealFast !== curtainFast) {
       curtainFast = shouldRevealFast;
       curtainEl.classList.toggle('is-revealed-fast', shouldRevealFast);
+    }
+    if (!hashJumpCleared && document.documentElement.classList.contains('lb-hash-jump')) {
+      hashJumpCleared = true;
+      document.documentElement.classList.remove('lb-hash-jump');
     }
 
     if (isShattered) {
@@ -399,8 +410,9 @@ export function createSpatialDOM({
         for (let i = 0; i < slideBulletTextEls.length; i++) {
           slideBulletTextEls[i].style.setProperty('--strike', '0%');
         }
-        for (let i = 0; i < slideOverrideLineEls.length; i++) {
-          slideOverrideLineEls[i].textContent = '';
+        for (let i = 0; i < slideOverrideTextEls.length; i++) {
+          slideOverrideTextEls[i].textContent = '';
+          slideOverrideCaretEls[i].style.display = 'none';
         }
         lastTypedChars = -1;
         lastStrikeBucket = -1;
@@ -427,7 +439,7 @@ export function createSpatialDOM({
         let remaining = targetChars;
         let caretPlaced = false;
 
-        for (let i = 0; i < slideOverrideLineEls.length; i++) {
+        for (let i = 0; i < slideOverrideTextEls.length; i++) {
           const full = overrideRawLines[i] || '';
           const take = clamp(remaining, 0, full.length);
           const sub = full.slice(0, take);
@@ -437,14 +449,16 @@ export function createSpatialDOM({
             !caretPlaced &&
             ((take > 0 && take < full.length) ||
               (take === full.length &&
-                (i === slideOverrideLineEls.length - 1 || remaining === 0)));
+                (i === slideOverrideTextEls.length - 1 || remaining === 0)));
 
-          if (isActiveLine && targetChars > 0) {
-            caretPlaced = true;
-            slideOverrideLineEls[i].innerHTML =
-              `${escapeHtml(sub)}<span class="slide0-caret" aria-hidden="true">▍</span>`;
-          } else {
-            slideOverrideLineEls[i].textContent = sub;
+          if (slideOverrideTextEls[i].textContent !== sub) {
+            slideOverrideTextEls[i].textContent = sub;
+          }
+          const showCaret = isActiveLine && targetChars > 0;
+          if (showCaret) caretPlaced = true;
+          const nextDisplay = showCaret ? '' : 'none';
+          if (slideOverrideCaretEls[i].style.display !== nextDisplay) {
+            slideOverrideCaretEls[i].style.display = nextDisplay;
           }
         }
       }
@@ -847,26 +861,56 @@ export function createSpatialDOM({
   // RESPONSIVE STAGING & LIVE COMPACT SIGHTLINE ENGINE
   // =========================================================================
 
-  function measureNode(node) {
-    const el = node.outer;
-    const parent = el.parentNode;
-    const next = el.nextSibling;
-    const prevDisplay = el.style.display;
-    const prevTransform = el.style.transform;
-    measureHost.appendChild(el);
-    el.style.display = '';
-    el.style.transform = 'none';
-    const w = node.inner.offsetWidth || 0;
-    const h = node.inner.offsetHeight || 0;
-    el.style.transform = prevTransform;
-    el.style.display = prevDisplay;
-    if (parent && parent !== measureHost) {
-      if (next && next.parentNode === parent) parent.insertBefore(el, next);
-      else parent.appendChild(el);
-    } else {
-      measureHost.removeChild(el);
+  // Batched 3-phase measurement: 1 single browser layout reflow for ALL nodes (vs 20 thrashing reflows!)
+  function measureNodesBatch(nodes) {
+    const saved = new Array(nodes.length);
+    const results = new Map();
+
+    // Phase 1: Write-only DOM moves
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      const el = node.outer;
+      saved[i] = {
+        node,
+        el,
+        parent: el.parentNode,
+        next: el.nextSibling,
+        prevDisplay: el.style.display,
+        prevTransform: el.style.transform,
+      };
+      measureHost.appendChild(el);
+      el.style.display = '';
+      el.style.transform = 'none';
     }
-    return { w, h };
+
+    // Phase 2: Read-only measurements (triggers exactly ONE browser layout sync!)
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      results.set(node, {
+        w: node.inner.offsetWidth || 0,
+        h: node.inner.offsetHeight || 0,
+      });
+    }
+
+    // Phase 3: Write-only DOM restore
+    for (let i = saved.length - 1; i >= 0; i--) {
+      const s = saved[i];
+      s.el.style.transform = s.prevTransform;
+      s.el.style.display = s.prevDisplay;
+      if (s.parent && s.parent !== measureHost) {
+        if (s.next && s.next.parentNode === s.parent) s.parent.insertBefore(s.el, s.next);
+        else s.parent.appendChild(s.el);
+      } else if (s.el.parentNode === measureHost) {
+        measureHost.removeChild(s.el);
+      }
+    }
+
+    return results;
+  }
+
+  function measureNode(node) {
+    const map = measureNodesBatch([node]);
+    return map.get(node) || { w: 0, h: 0 };
   }
 
   function sightFrame(stopT, vp) {
@@ -951,12 +995,12 @@ export function createSpatialDOM({
    * `refDepth` = distance from stop camera to `node.base.pos[2]` so at the stop it hits exact
    * `ratio`, while mid-scroll it stays centered horizontally (hSkewPx ≈ 0) and zooms genuinely in 3D!
    */
-  function configureLiveBlock(node, stopT, vp, opts) {
+  function configureLiveBlock(node, stopT, vp, opts, measuredHOverride = null) {
     const cam = cameraAt(stopT);
     const fov = adaptedFov(cam.fov, vp.aspect);
     const z = opts.z != null ? opts.z : node.base.pos[2];
     const refDepth = opts.refDepth != null ? opts.refDepth : Math.max(6.0, cam.pos[2] - z);
-    const { h } = measureNode(node);
+    const h = measuredHOverride != null ? measuredHOverride : measureNode(node).h;
     let ratio = widthRatio(opts.cssW, vp, opts.fill, opts.maxPx, opts.minPx, opts.maxRatio || 1.25);
     if (h > 0 && opts.budget) {
       ratio = Math.min(ratio, (opts.budget * vp.h) / (2 * h));
@@ -990,9 +1034,11 @@ export function createSpatialDOM({
   }
 
   /** Act 08: fit the whole finale block between top bar and planetary limb glow. */
-  function stageHorizon(vp) {
+  let horizonStaged = false;
+  function stageHorizon(vp, measuredHOverride = null) {
+    horizonStaged = true;
     const frame = sightFrame(HORIZON_SOLVE_T, vp);
-    const { h } = measureNode(horizonNode);
+    const h = measuredHOverride != null ? measuredHOverride : measureNode(horizonNode).h;
     if (!(h > 0)) {
       applyBase(horizonNode);
       return;
@@ -1029,7 +1075,7 @@ export function createSpatialDOM({
     horizonNode.hidden = false;
   }
 
-  function layoutDesktop(vp) {
+  function layoutDesktop(vp, deferHorizonMeasure = false) {
     for (let i = 0; i < spatialNodes.length; i++) {
       applyBase(spatialNodes[i]);
     }
@@ -1038,284 +1084,358 @@ export function createSpatialDOM({
       const card = portalNodes[i].inner.querySelector('.sp-portal-plaque');
       if (card) card.style.minHeight = '';
     }
-    stageHorizon(vp);
+    if (deferHorizonMeasure) {
+      horizonStaged = false;
+    } else {
+      stageHorizon(vp);
+    }
   }
 
-  function layoutCompact(vp) {
-    // Upper sky budget above lower-half pitched sculptures (~48-55% of viewport height)
+  const COMPACT_GROUP_ORDER = [
+    'act01',
+    'act02_03',
+    'act04a',
+    'act04b',
+    'act05_06',
+    'act07_08',
+  ];
+  const compactGroupsDone = new Set();
+  const fontRefreshQueue = [];
+
+  function compactSingleOpts(vp) {
     const blockBudget = vp.shortCompact ? 0.96 : vp.portrait ? 0.94 : 1.08;
     const topNdc = vp.shortCompact ? 0.81 : COMPACT_TOP_NDC;
-
-    const singleOpts = {
-      cssW: 340,
-      fill: 0.86,
-      maxPx: 440,
-      top: topNdc,
-      pinTop: true,
-      budget: blockBudget,
+    return {
+      topNdc,
+      singleOpts: {
+        cssW: 340,
+        fill: 0.86,
+        maxPx: 440,
+        top: topNdc,
+        pinTop: true,
+        budget: blockBudget,
+      },
     };
+  }
 
-    // Act 01 / 02 / 03 single-subject chapter compositions (live sightline centered!)
-    configureLiveBlock(heroNode, CHAPTERS[1].stop, vp, {
-      ...singleOpts,
-      nearFade: [5.5, 9.2],
-      farFade: [22.0, 32.0],
-      yawTilt: 0.03,
-    });
-    configureLiveBlock(bareNode, CHAPTERS[2].stop, vp, {
-      ...singleOpts,
-      nearFade: [6.5, 10.5],
-      farFade: [23.0, 34.0],
-      yawTilt: -0.03,
-    });
-    configureLiveBlock(cmeNode, CHAPTERS[3].stop, vp, {
-      ...singleOpts,
-      budget: vp.shortCompact ? 0.84 : vp.portrait ? 0.86 : 0.92,
-      nearFade: [6.5, 10.5],
-      farFade: [23.0, 34.0],
-      yawTilt: 0.03,
-    });
+  function layoutCompactGroup(groupName, vp) {
+    const { topNdc, singleOpts } = compactSingleOpts(vp);
 
-    // Act 02 secondary tier callouts hidden in compact mode
-    for (let i = 0; i < tierNodes.length; i++) hideNode(tierNodes[i]);
+    if (groupName === 'act01') {
+      const measured = measureNodesBatch([heroNode, ...milestoneNodes]);
+      const getH = (n, fb = 0) => measured.get(n)?.h || fb;
 
-    // Act 01B: 3 milestones cleanly above gleaming gold plinth crowns (accounts for +6.5m compact pullback!)
-    if (milestoneNodes.length) {
-      const cam = cameraAt(0.16);
-      const fov = adaptedFov(cam.fov, vp.aspect);
-      const cssW = 268;
-      const heights = milestoneNodes.map((n) => measureNode(n).h || 120);
-      const gap = vp.shortCompact ? 0.020 : 0.026;
-      const budget = vp.shortCompact ? 0.98 : vp.portrait ? 0.98 : 0.96;
-      let ratio = Math.min(1.18, (vp.w * 0.68) / cssW);
-      const sumH = heights.reduce((a, b) => a + b, 0);
-      const gapsTotal = gap * (heights.length - 1);
-      ratio = Math.min(ratio, ((budget - gapsTotal) * vp.h) / (2 * sumH));
-      const wN = (2 * cssW * ratio) / vp.w;
-      const margin = 0.06;
-      const xs = [-1 + margin + wN / 2, 0, 1 - margin - wN / 2];
-      const yaws = [0.03, 0, -0.03];
-      let top = topNdc + 0.025;
-      for (let i = 0; i < milestoneNodes.length; i++) {
-        const node = milestoneNodes[i];
-        const z = node.base.pos[2]; // -55.5, -61.0, -66.5
-        // Matches app.js milestonesCompactMask (+6.5m pullback at t=0.16) so all 3 stay crisp 100% scale & opacity!
-        const refDepth = Math.max(6.0, (cam.pos[2] + 6.5) - z);
-        const scale = ratio * worldPerPx(refDepth, fov, vp);
-        const hN = (2 * heights[i] * ratio) / vp.h;
-        node.obj.scale.setScalar(scale);
-        node.nearFade = [5.5, 8.5];
-        node.farFade = [34.0, 44.0];
-        node.minProgress = 0.136;
-        node.minProgressRamp = 0.018;
-        node.maxProgress = 0.195;
-        node.hidden = false;
-        node.liveTrack = {
-          z,
-          ndcX: xs[i % 3],
-          ndcY: top - hN / 2,
-          topNdc: null,
-          measuredH: heights[i],
-          scale,
-          yawTilt: yaws[i % 3],
-          pitchTilt: 0,
-        };
-        top -= hN + gap;
-      }
-    }
-
-    // Act 04: 7 projects on live sightline (dissolve cleanly before lens blow-up at t=0.365)
-    for (let i = 0; i < projectNodes.length; i++) {
-      const node = projectNodes[i];
-      configureLiveBlock(node, node.stopT, vp, {
+      configureLiveBlock(heroNode, CHAPTERS[1].stop, vp, {
         ...singleOpts,
-        nearFade: [10.2, 13.0],
-        farFade: [24.0, 39.0],
-        yawTilt: node.textSide < 0 ? 0.03 : -0.03,
-      });
+        nearFade: [5.5, 9.2],
+        farFade: [22.0, 32.0],
+        yawTilt: 0.03,
+      }, getH(heroNode, 0));
+
+      for (let i = 0; i < tierNodes.length; i++) hideNode(tierNodes[i]);
+
+      if (milestoneNodes.length) {
+        const cam = cameraAt(0.16);
+        const fov = adaptedFov(cam.fov, vp.aspect);
+        const cssW = 268;
+        const heights = milestoneNodes.map((n) => getH(n, 120));
+        const gap = vp.shortCompact ? 0.020 : 0.026;
+        const budget = vp.shortCompact ? 0.98 : vp.portrait ? 0.98 : 0.96;
+        let ratio = Math.min(1.18, (vp.w * 0.68) / cssW);
+        const sumH = heights.reduce((a, b) => a + b, 0);
+        const gapsTotal = gap * (heights.length - 1);
+        ratio = Math.min(ratio, ((budget - gapsTotal) * vp.h) / (2 * sumH));
+        const wN = (2 * cssW * ratio) / vp.w;
+        const margin = 0.06;
+        const xs = [-1 + margin + wN / 2, 0, 1 - margin - wN / 2];
+        const yaws = [0.03, 0, -0.03];
+        let top = topNdc + 0.025;
+        for (let i = 0; i < milestoneNodes.length; i++) {
+          const node = milestoneNodes[i];
+          const z = node.base.pos[2];
+          const refDepth = Math.max(6.0, (cam.pos[2] + 6.5) - z);
+          const scale = ratio * worldPerPx(refDepth, fov, vp);
+          const hN = (2 * heights[i] * ratio) / vp.h;
+          node.obj.scale.setScalar(scale);
+          node.nearFade = [5.5, 8.5];
+          node.farFade = [34.0, 44.0];
+          node.minProgress = 0.136;
+          node.minProgressRamp = 0.018;
+          node.maxProgress = 0.195;
+          node.hidden = false;
+          node.liveTrack = {
+            z,
+            ndcX: xs[i % 3],
+            ndcY: top - hN / 2,
+            topNdc: null,
+            measuredH: heights[i],
+            scale,
+            yawTilt: yaws[i % 3],
+            pitchTilt: 0,
+          };
+          top -= hN + gap;
+        }
+      }
+      compactGroupsDone.add('act01');
+      return;
     }
 
-    // Acemap 6 discipline tags in lower half of crystal cloud
-    if (acemapTagNodes.length) {
-      const cam = cameraAt(0.562);
-      const fov = adaptedFov(cam.fov, vp.aspect);
-      const tagRatio = Math.min(1.12, Math.max(0.92, vp.w / 400));
-      for (let i = 0; i < acemapTagNodes.length; i++) {
-        const node = acemapTagNodes[i];
-        const cfg = ACEMAP_TAG_COMPACT[i % ACEMAP_TAG_COMPACT.length];
-        const z = cam.pos[2] - cfg[2];
-        const scale = tagRatio * worldPerPx(cfg[2], fov, vp);
-        node.obj.scale.setScalar(scale);
-        node.nearFade = [7.5, 11.0];
-        node.farFade = [24.0, 32.0];
-        node.minProgress = 0.54;
-        node.maxProgress = 0.59;
-        node.hidden = false;
-        node.liveTrack = {
+    if (groupName === 'act02_03') {
+      const measured = measureNodesBatch([bareNode, cmeNode]);
+      const getH = (n, fb = 0) => measured.get(n)?.h || fb;
+      configureLiveBlock(bareNode, CHAPTERS[2].stop, vp, {
+        ...singleOpts,
+        nearFade: [6.5, 10.5],
+        farFade: [23.0, 34.0],
+        yawTilt: -0.03,
+      }, getH(bareNode, 0));
+      configureLiveBlock(cmeNode, CHAPTERS[3].stop, vp, {
+        ...singleOpts,
+        budget: vp.shortCompact ? 0.84 : vp.portrait ? 0.86 : 0.92,
+        nearFade: [6.5, 10.5],
+        farFade: [23.0, 34.0],
+        yawTilt: 0.03,
+      }, getH(cmeNode, 0));
+      compactGroupsDone.add('act02_03');
+      return;
+    }
+
+    if (groupName === 'act04a') {
+      const sliceA = projectNodes.slice(0, 4);
+      const measured = measureNodesBatch(sliceA);
+      const getH = (n, fb = 0) => measured.get(n)?.h || fb;
+      for (let i = 0; i < sliceA.length; i++) {
+        const node = sliceA[i];
+        configureLiveBlock(node, node.stopT, vp, {
+          ...singleOpts,
+          nearFade: [10.2, 13.0],
+          farFade: [24.0, 39.0],
+          yawTilt: node.textSide < 0 ? 0.03 : -0.03,
+        }, getH(node, 0));
+      }
+      compactGroupsDone.add('act04a');
+      return;
+    }
+
+    if (groupName === 'act04b') {
+      const sliceB = projectNodes.slice(4);
+      const measured = measureNodesBatch(sliceB);
+      const getH = (n, fb = 0) => measured.get(n)?.h || fb;
+      for (let i = 0; i < sliceB.length; i++) {
+        const node = sliceB[i];
+        configureLiveBlock(node, node.stopT, vp, {
+          ...singleOpts,
+          nearFade: [10.2, 13.0],
+          farFade: [24.0, 39.0],
+          yawTilt: node.textSide < 0 ? 0.03 : -0.03,
+        }, getH(node, 0));
+      }
+
+      if (acemapTagNodes.length) {
+        const cam = cameraAt(0.562);
+        const fov = adaptedFov(cam.fov, vp.aspect);
+        const tagRatio = Math.min(1.12, Math.max(0.92, vp.w / 400));
+        for (let i = 0; i < acemapTagNodes.length; i++) {
+          const node = acemapTagNodes[i];
+          const cfg = ACEMAP_TAG_COMPACT[i % ACEMAP_TAG_COMPACT.length];
+          const z = cam.pos[2] - cfg[2];
+          const scale = tagRatio * worldPerPx(cfg[2], fov, vp);
+          node.obj.scale.setScalar(scale);
+          node.nearFade = [7.5, 11.0];
+          node.farFade = [24.0, 32.0];
+          node.minProgress = 0.54;
+          node.maxProgress = 0.59;
+          node.hidden = false;
+          node.liveTrack = {
+            z,
+            ndcX: cfg[0],
+            ndcY: cfg[1],
+            topNdc: null,
+            measuredH: 26,
+            scale,
+            yawTilt: cfg[0] < 0 ? 0.04 : -0.04,
+            pitchTilt: 0,
+          };
+        }
+      }
+      compactGroupsDone.add('act04b');
+      return;
+    }
+
+    if (groupName === 'act05_06') {
+      for (let i = 0; i < portalNodes.length; i++) {
+        const card = portalNodes[i].inner.querySelector('.sp-portal-plaque');
+        if (card) card.style.minHeight = '';
+      }
+      const measured = measureNodesBatch([researchHeaderNode, worldsHeaderNode, ...portalNodes]);
+      const getH = (n, fb = 0) => measured.get(n)?.h || fb;
+
+      configureLiveBlock(researchHeaderNode, 0.635, vp, {
+        ...singleOpts,
+        budget: vp.shortCompact ? 0.44 : 0.48,
+        nearFade: [12.5, 16.5],
+        farFade: [25.0, 36.0],
+        maxProgress: 0.650,
+        yawTilt: 0,
+      }, getH(researchHeaderNode, 0));
+
+      {
+        const paperFov = adaptedFov(48, vp.aspect);
+        const ratio = widthRatio(330, vp, 0.84, 420);
+        const scale = ratio * worldPerPx(13.6, paperFov, vp);
+        const paperNdcY = vp.shortCompact ? -0.08 : -0.06;
+        for (let i = 0; i < paperNodes.length; i++) {
+          const node = paperNodes[i];
+          node.obj.scale.setScalar(scale);
+          node.nearFade = [11.2, 12.6];
+          node.farFade = [14.8, 16.4];
+          node.minProgress = 0.585;
+          node.maxProgress = 0.715;
+          node.hidden = false;
+          node.liveTrack = {
+            z: node.base.pos[2],
+            ndcX: 0,
+            ndcY: paperNdcY,
+            topNdc: null,
+            measuredH: 130,
+            scale,
+            yawTilt: node.side * -0.03,
+            pitchTilt: 0,
+          };
+        }
+      }
+
+      {
+        const cam = cameraAt(0.74);
+        const fov = adaptedFov(cam.fov, vp.aspect);
+        const z = worldsAnchor.headerPos[2];
+        const refDepth = Math.max(10.0, cam.pos[2] - z);
+        const headerH = getH(worldsHeaderNode, 86);
+        const portalW = 176;
+        const portalH = portalNodes.map((n) => getH(n, 140));
+        const row1 = Math.max(portalH[0] || 0, portalH[1] || 0);
+        const row2 = Math.max(portalH[2] || 0, portalH[3] || 0);
+        const rowHeights = [row1, row1, row2, row2];
+        for (let i = 0; i < portalNodes.length; i++) {
+          const card = portalNodes[i].inner.querySelector('.sp-portal-plaque');
+          if (card) card.style.minHeight = `${rowHeights[i]}px`;
+        }
+        const gapHead = vp.shortCompact ? 0.024 : 0.030;
+        const gapRow = vp.shortCompact ? 0.022 : 0.026;
+        const gapCol = 0.035;
+        const budget = vp.shortCompact ? 0.98 : vp.portrait ? 1.02 : 1.00;
+        const act06Top = topNdc + 0.025;
+
+        let rH = widthRatio(340, vp, 0.86, 440);
+        let rP = Math.min(1.22, (vp.w * 0.44) / portalW);
+        const contentN = (2 * (headerH * rH + (row1 + row2) * rP)) / vp.h;
+        const avail = budget - gapHead - gapRow;
+        if (contentN > avail) {
+          const k = avail / contentN;
+          rH *= k;
+          rP *= k;
+        }
+
+        const headNdcH = (2 * headerH * rH) / vp.h;
+        const headScale = rH * worldPerPx(refDepth, fov, vp);
+        worldsHeaderNode.obj.scale.setScalar(headScale);
+        worldsHeaderNode.nearFade = [8.5, 12.0];
+        worldsHeaderNode.farFade = [24.0, 34.0];
+        worldsHeaderNode.minProgress = 0.695;
+        worldsHeaderNode.maxProgress = 0.785;
+        worldsHeaderNode.hidden = false;
+        worldsHeaderNode.liveTrack = {
           z,
-          ndcX: cfg[0],
-          ndcY: cfg[1],
-          topNdc: null,
-          measuredH: 26,
-          scale,
-          yawTilt: cfg[0] < 0 ? 0.04 : -0.04,
+          ndcX: 0,
+          ndcY: act06Top - headNdcH / 2,
+          topNdc: act06Top,
+          measuredH: headerH,
+          scale: headScale,
+          yawTilt: 0,
           pitchTilt: 0,
         };
+
+        const wN = (2 * portalW * rP) / vp.w;
+        const colX = gapCol / 2 + wN / 2;
+        const row1Top = act06Top - headNdcH - gapHead;
+        const row2Top = row1Top - (2 * row1 * rP) / vp.h - gapRow;
+        const portalScale = rP * worldPerPx(refDepth, fov, vp);
+
+        for (let i = 0; i < portalNodes.length; i++) {
+          const node = portalNodes[i];
+          const isLeft = i % 2 === 0;
+          const rowTop = i < 2 ? row1Top : row2Top;
+          const eqH = rowHeights[i] || row1;
+          const hN = (2 * eqH * rP) / vp.h;
+          node.obj.scale.setScalar(portalScale);
+          node.nearFade = [8.5, 12.0];
+          node.farFade = [24.0, 34.0];
+          node.minProgress = 0.695;
+          node.maxProgress = 0.785;
+          node.hidden = false;
+          node.liveTrack = {
+            z,
+            ndcX: isLeft ? -colX : colX,
+            ndcY: rowTop - hN / 2,
+            topNdc: null,
+            measuredH: eqH,
+            scale: portalScale,
+            yawTilt: isLeft ? 0.03 : -0.03,
+            pitchTilt: 0,
+          };
+        }
       }
+      compactGroupsDone.add('act05_06');
+      return;
     }
 
-    // Act 05: header crowns the atrium and dissolves cleanly before lens blow-up at t=0.655!
-    configureLiveBlock(researchHeaderNode, 0.635, vp, {
-      ...singleOpts,
-      budget: vp.shortCompact ? 0.44 : 0.48,
-      nearFade: [12.5, 16.5],
-      farFade: [25.0, 36.0],
-      maxProgress: 0.650,
-      yawTilt: 0,
-    });
-
-    // Act 05: 12 papers — single-card crossfade centered cleanly on live sightline over golden spine
-    {
-      const paperFov = adaptedFov(48, vp.aspect);
-      const ratio = widthRatio(330, vp, 0.84, 420);
-      const scale = ratio * worldPerPx(13.6, paperFov, vp);
-      const paperNdcY = vp.shortCompact ? -0.08 : -0.06;
-      for (let i = 0; i < paperNodes.length; i++) {
-        const node = paperNodes[i];
+    if (groupName === 'act07_08') {
+      for (let i = 0; i < markerNodes.length; i++) {
+        const node = markerNodes[i];
+        const cfg = SCALE_MARKER_COMPACT[node.markerId] || SCALE_MARKER_COMPACT.m0;
+        const fitRatio = Math.min(1.26, (vp.w * 0.78) / 320);
+        const scale = fitRatio * worldPerPx(cfg.refDepth, adaptedFov(cfg.refFov, vp.aspect), vp);
+        const nearFadeC = [
+          Math.max(node.base.nearFade[0], cfg.refDepth * 0.55),
+          Math.max(node.base.nearFade[1], cfg.refDepth * 0.8),
+        ];
         node.obj.scale.setScalar(scale);
-        node.nearFade = [11.2, 12.6];
-        node.farFade = [14.8, 16.4];
-        node.minProgress = 0.585;
-        node.maxProgress = 0.715;
+        node.nearFade = nearFadeC;
+        node.farFade = node.base.farFade;
+        node.minProgress = cfg.minP;
+        node.minProgressRamp = 0.012;
+        node.maxProgress = cfg.maxP;
         node.hidden = false;
         node.liveTrack = {
           z: node.base.pos[2],
           ndcX: 0,
-          ndcY: paperNdcY,
+          ndcY: node.markerId === 'm7' ? 0.42 : 0.26,
           topNdc: null,
-          measuredH: 130,
+          measuredH: 150,
           scale,
-          yawTilt: node.side * -0.03,
+          yawTilt: 0,
           pitchTilt: 0,
         };
       }
+      stageHorizon(vp);
+      compactGroupsDone.add('act07_08');
     }
+  }
 
-    // Act 06: centred header + equal-height 2x2 portal cluster in upper <=56% sky (generous daylight for Orrery!)
-    {
-      const cam = cameraAt(0.74);
-      const fov = adaptedFov(cam.fov, vp.aspect);
-      const z = worldsAnchor.headerPos[2]; // -493.5
-      const refDepth = Math.max(10.0, cam.pos[2] - z); // 18.5m
-      const headerH = measureNode(worldsHeaderNode).h || 86;
-      const portalW = 176;
-      const portalH = portalNodes.map((n) => measureNode(n).h || 140);
-      const row1 = Math.max(portalH[0] || 0, portalH[1] || 0);
-      const row2 = Math.max(portalH[2] || 0, portalH[3] || 0);
-      // Equalize heights across each row so the 2x2 grid is a razor-crisp Swiss architectural matrix
-      const rowHeights = [row1, row1, row2, row2];
-      for (let i = 0; i < portalNodes.length; i++) {
-        const card = portalNodes[i].inner.querySelector('.sp-portal-plaque');
-        if (card) card.style.minHeight = `${rowHeights[i]}px`;
-      }
-      const gapHead = vp.shortCompact ? 0.024 : 0.030;
-      const gapRow = vp.shortCompact ? 0.022 : 0.026;
-      const gapCol = 0.035;
-      // Keep entire 2x2 grid inside upper ~52% (<= 1.04 NDC) on BOTH Phone (390x640) and Foldable (720x840)
-      const budget = vp.shortCompact ? 0.98 : vp.portrait ? 1.02 : 1.00;
-      const act06Top = topNdc + 0.025;
-
-      let rH = widthRatio(340, vp, 0.86, 440);
-      let rP = Math.min(1.22, (vp.w * 0.44) / portalW);
-      const contentN = (2 * (headerH * rH + (row1 + row2) * rP)) / vp.h;
-      const avail = budget - gapHead - gapRow;
-      if (contentN > avail) {
-        const k = avail / contentN;
-        rH *= k;
-        rP *= k;
-      }
-
-      const headNdcH = (2 * headerH * rH) / vp.h;
-      const headScale = rH * worldPerPx(refDepth, fov, vp);
-      worldsHeaderNode.obj.scale.setScalar(headScale);
-      worldsHeaderNode.nearFade = [8.5, 12.0];
-      worldsHeaderNode.farFade = [24.0, 34.0];
-      worldsHeaderNode.minProgress = 0.695;
-      worldsHeaderNode.maxProgress = 0.785;
-      worldsHeaderNode.hidden = false;
-      worldsHeaderNode.liveTrack = {
-        z,
-        ndcX: 0,
-        ndcY: act06Top - headNdcH / 2,
-        topNdc: act06Top,
-        measuredH: headerH,
-        scale: headScale,
-        yawTilt: 0,
-        pitchTilt: 0,
-      };
-
-      const wN = (2 * portalW * rP) / vp.w;
-      const colX = gapCol / 2 + wN / 2;
-      const row1Top = act06Top - headNdcH - gapHead;
-      const row2Top = row1Top - (2 * row1 * rP) / vp.h - gapRow;
-      const portalScale = rP * worldPerPx(refDepth, fov, vp);
-
-      for (let i = 0; i < portalNodes.length; i++) {
-        const node = portalNodes[i];
-        const isLeft = i % 2 === 0;
-        const rowTop = i < 2 ? row1Top : row2Top;
-        const eqH = rowHeights[i] || row1;
-        const hN = (2 * eqH * rP) / vp.h;
-        node.obj.scale.setScalar(portalScale);
-        node.nearFade = [8.5, 12.0];
-        node.farFade = [24.0, 34.0];
-        node.minProgress = 0.695;
-        node.maxProgress = 0.785;
-        node.hidden = false;
-        node.liveTrack = {
-          z,
-          ndcX: isLeft ? -colX : colX,
-          ndcY: rowTop - hN / 2,
-          topNdc: null,
-          measuredH: eqH,
-          scale: portalScale,
-          yawTilt: isLeft ? 0.03 : -0.03,
-          pitchTilt: 0,
-        };
-      }
+  function layoutCompact(vp) {
+    compactGroupsDone.clear();
+    for (let i = 0; i < COMPACT_GROUP_ORDER.length; i++) {
+      layoutCompactGroup(COMPACT_GROUP_ORDER[i], vp);
     }
+  }
 
-    // Act 07: strictly mutually exclusive compact progress windows + centered live sightline!
-    for (let i = 0; i < markerNodes.length; i++) {
-      const node = markerNodes[i];
-      const cfg = SCALE_MARKER_COMPACT[node.markerId] || SCALE_MARKER_COMPACT.m0;
-      const fitRatio = Math.min(1.26, (vp.w * 0.78) / 320);
-      const scale = fitRatio * worldPerPx(cfg.refDepth, adaptedFov(cfg.refFov, vp.aspect), vp);
-      const nearFadeC = [
-        Math.max(node.base.nearFade[0], cfg.refDepth * 0.55),
-        Math.max(node.base.nearFade[1], cfg.refDepth * 0.8),
-      ];
-      node.obj.scale.setScalar(scale);
-      node.nearFade = nearFadeC;
-      node.farFade = node.base.farFade;
-      node.minProgress = cfg.minP;
-      node.minProgressRamp = 0.012;
-      node.maxProgress = cfg.maxP;
-      node.hidden = false;
-      node.liveTrack = {
-        z: node.base.pos[2],
-        ndcX: 0,
-        ndcY: node.markerId === 'm7' ? 0.42 : 0.26,
-        topNdc: null,
-        measuredH: 150,
-        scale,
-        yawTilt: 0,
-        pitchTilt: 0,
-      };
-    }
-
-    // Act 08
-    stageHorizon(vp);
+  function requiredCompactGroupForProgress(p) {
+    if (p < 0.175) return 'act01';
+    if (p < 0.33) return 'act02_03';
+    if (p < 0.47) return 'act04a';
+    if (p < 0.585) return 'act04b';
+    if (p < 0.76) return 'act05_06';
+    return 'act07_08';
   }
 
   // Slide 0 proportional safe width (generous on short 390x640 Chrome too!)
@@ -1324,12 +1444,35 @@ export function createSpatialDOM({
     slideSheetEl.style.setProperty('--slide0-safe-w', `${safeW}px`);
   }
 
-  let layoutDirty = true;
+  let viewportDirty = true;
+  let worldLayoutVpKey = '';
+  let pendingFontRelayout = false;
+  let fontRelayoutTimer = 0;
   let lastVpKey = '';
   let currentVp = readViewport();
 
-  function markLayoutDirty() {
-    layoutDirty = true;
+  function markViewportDirty() {
+    viewportDirty = true;
+  }
+
+  function scheduleFontRelayout() {
+    if (fontRelayoutTimer) clearTimeout(fontRelayoutTimer);
+    fontRelayoutTimer = setTimeout(() => {
+      fontRelayoutTimer = 0;
+      if (!currentVp.compact) {
+        // On Desktop, ONLY Act 08 horizonNode depends on font metrics -> zero mid-journey reflows!
+        horizonStaged = false;
+      } else {
+        // Queue 1-group-per-calm-frame re-measurement (never 20 nodes at once -> 0 freeze!)
+        fontRefreshQueue.length = 0;
+        for (let i = 0; i < COMPACT_GROUP_ORDER.length; i++) {
+          if (compactGroupsDone.has(COMPACT_GROUP_ORDER[i])) {
+            fontRefreshQueue.push(COMPACT_GROUP_ORDER[i]);
+          }
+        }
+        pendingFontRelayout = fontRefreshQueue.length > 0;
+      }
+    }, 240);
   }
 
   // =========================================================================
@@ -1493,6 +1636,7 @@ export function createSpatialDOM({
   let lastOnPaper = true;
   let lastHintQuiet = false;
   let lastLangHashP = '';
+  let lastRailP = '';
   let lastCompactChrome = null;
 
   function syncChromeLabels(autoPlaying, soundEnabled) {
@@ -1506,29 +1650,90 @@ export function createSpatialDOM({
     wcHintEl.textContent = currentVp.compact ? touchHint : ch.hint;
   }
 
-  function relayout() {
-    layoutDirty = false;
-    currentVp = readViewport();
-    lastVpKey = `${currentVp.w}x${currentVp.h}`;
-    document.body.classList.toggle('lb-compact', currentVp.compact);
-    document.body.classList.toggle('lb-portrait', currentVp.compact && currentVp.portrait);
-    document.body.classList.toggle('lb-short', currentVp.shortCompact);
-    layoutSlide0(currentVp);
-    if (currentVp.compact) layoutCompact(currentVp);
-    else layoutDesktop(currentVp);
-    lastCompactChrome = null; // Force chrome labels & touch hint sync
+  function syncViewportClasses(vp) {
+    document.body.classList.toggle('lb-compact', vp.compact);
+    document.body.classList.toggle('lb-portrait', vp.compact && vp.portrait);
+    document.body.classList.toggle('lb-short', vp.shortCompact);
+    layoutSlide0(vp);
+    lastCompactChrome = null;
+  }
+
+  function relayoutWorld(vp, deferDesktopHorizon = false) {
+    worldLayoutVpKey = `${vp.w}x${vp.h}`;
+    pendingFontRelayout = false;
+    fontRefreshQueue.length = 0;
+    if (vp.compact) layoutCompact(vp);
+    else {
+      compactGroupsDone.clear();
+      layoutDesktop(vp, deferDesktopHorizon);
+    }
+  }
+
+  // Time-sliced layout step: measures 1 compact chapter group (1..6 nodes, <3ms!) per call
+  function prepareLayoutGroup(groupName) {
+    if (viewportDirty) {
+      viewportDirty = false;
+      currentVp = readViewport();
+      lastVpKey = `${currentVp.w}x${currentVp.h}`;
+      syncViewportClasses(currentVp);
+    }
+    if (!currentVp.compact) {
+      if (worldLayoutVpKey !== lastVpKey) {
+        relayoutWorld(currentVp, true);
+      }
+      if (groupName === 'act07_08' && !horizonStaged) {
+        stageHorizon(currentVp);
+      }
+      return;
+    }
+    if (worldLayoutVpKey !== lastVpKey) {
+      compactGroupsDone.clear();
+      worldLayoutVpKey = lastVpKey;
+    }
+    if (!compactGroupsDone.has(groupName)) {
+      layoutCompactGroup(groupName, currentVp);
+    }
+  }
+
+  function prepareWorldLayout() {
+    if (viewportDirty) {
+      viewportDirty = false;
+      currentVp = readViewport();
+      lastVpKey = `${currentVp.w}x${currentVp.h}`;
+      syncViewportClasses(currentVp);
+    }
+    if (!currentVp.compact) {
+      if (worldLayoutVpKey !== lastVpKey) {
+        relayoutWorld(currentVp, false);
+      } else if (!horizonStaged) {
+        stageHorizon(currentVp);
+      }
+      return;
+    }
+    if (worldLayoutVpKey !== lastVpKey) {
+      relayoutWorld(currentVp, false);
+      return;
+    }
+    for (let i = 0; i < COMPACT_GROUP_ORDER.length; i++) {
+      const g = COMPACT_GROUP_ORDER[i];
+      if (!compactGroupsDone.has(g)) {
+        layoutCompactGroup(g, currentVp);
+      }
+    }
+    fontRefreshQueue.length = 0;
+    pendingFontRelayout = false;
   }
 
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('resize', markLayoutDirty);
-    window.addEventListener('orientationchange', markLayoutDirty);
+    window.addEventListener('resize', markViewportDirty, { passive: true });
+    window.addEventListener('orientationchange', markViewportDirty, { passive: true });
   }
   if (typeof document !== 'undefined' && document.fonts) {
     if (document.fonts.ready && typeof document.fonts.ready.then === 'function') {
-      document.fonts.ready.then(markLayoutDirty).catch(() => {});
+      document.fonts.ready.then(scheduleFontRelayout).catch(() => {});
     }
     if (typeof document.fonts.addEventListener === 'function') {
-      document.fonts.addEventListener('loadingdone', markLayoutDirty);
+      document.fonts.addEventListener('loadingdone', scheduleFontRelayout);
     }
   }
 
@@ -1544,13 +1749,67 @@ export function createSpatialDOM({
     soundEnabled = false,
     autoPlaying = false,
   } = {}) {
-    if (!layoutDirty && typeof window !== 'undefined') {
-      const key = `${window.innerWidth}x${window.innerHeight}`;
-      if (key !== lastVpKey) layoutDirty = true;
-    }
-    if (layoutDirty) relayout();
-
     const p = clamp(Number.isFinite(progress) ? progress : 0, 0, 1);
+
+    if (viewportDirty) {
+      viewportDirty = false;
+      currentVp = readViewport();
+      lastVpKey = `${currentVp.w}x${currentVp.h}`;
+      syncViewportClasses(currentVp);
+      compactGroupsDone.clear();
+      fontRefreshQueue.length = 0;
+      pendingFontRelayout = false;
+      // On cold Slide 0 idle (p <= 0.002), defer Acts 01-08 DOM measurement to time-sliced warm-up!
+      if (!currentVp.compact) {
+        relayoutWorld(currentVp, slidePhase === 'idle' && p <= 0.002);
+      } else if (slidePhase !== 'idle' || p > 0.002) {
+        worldLayoutVpKey = lastVpKey;
+        layoutCompactGroup(requiredCompactGroupForProgress(p), currentVp);
+      }
+    }
+
+    // Guarantee ONLY the active compact chapter group (1..6 nodes = <2ms!) on early click / scroll
+    if (currentVp.compact && (slidePhase !== 'idle' || p > 0.002)) {
+      if (worldLayoutVpKey !== lastVpKey) {
+        compactGroupsDone.clear();
+        worldLayoutVpKey = lastVpKey;
+      }
+      const needGroup = requiredCompactGroupForProgress(p);
+      if (!compactGroupsDone.has(needGroup)) {
+        layoutCompactGroup(needGroup, currentVp);
+      }
+      // Also pre-stage next adjacent group lazily once settled past shatter!
+      if (p >= 0.115 && slidePhase === 'shattered') {
+        const idx = COMPACT_GROUP_ORDER.indexOf(needGroup);
+        if (idx >= 0 && idx + 1 < COMPACT_GROUP_ORDER.length) {
+          const nextGroup = COMPACT_GROUP_ORDER[idx + 1];
+          if (!compactGroupsDone.has(nextGroup)) {
+            layoutCompactGroup(nextGroup, currentVp);
+          }
+        }
+      }
+    }
+
+    // Drain at most ONE font-refresh group per calm frame (NEVER mid-jam or mid-shatter!)
+    if (
+      pendingFontRelayout &&
+      currentVp.compact &&
+      slidePhase !== 'jam' &&
+      !(slidePhase === 'shattered' && p < 0.115)
+    ) {
+      const nextRefresh = fontRefreshQueue.shift();
+      if (nextRefresh) {
+        layoutCompactGroup(nextRefresh, currentVp);
+      }
+      if (fontRefreshQueue.length === 0) {
+        pendingFontRelayout = false;
+      }
+    }
+
+    // Lazily stage Desktop Act 08 horizon before approaching Act 08 (zero startup reflow!)
+    if (!horizonStaged && p > 0.84) {
+      stageHorizon(currentVp);
+    }
     const cIdx = clamp(
       Number.isFinite(chapterIndex) ? Math.floor(chapterIndex) : 0,
       0,
@@ -1597,8 +1856,11 @@ export function createSpatialDOM({
       wcSoundBtn.classList.toggle('is-active', Boolean(soundEnabled));
     }
 
-    wcRailFill.style.transform = `scaleX(${p.toFixed(4)})`;
     const pFixed = p.toFixed(4);
+    if (pFixed !== lastRailP) {
+      lastRailP = pFixed;
+      wcRailFill.style.transform = `scaleX(${pFixed})`;
+    }
     if (pFixed !== lastLangHashP) {
       lastLangHashP = pFixed;
       wcLangLink.setAttribute('href', `${content.siblingPath}#p=${pFixed}`);
@@ -1740,5 +2002,7 @@ export function createSpatialDOM({
 
   return {
     update,
+    prepareLayoutGroup,
+    prepareWorldLayout,
   };
 }
