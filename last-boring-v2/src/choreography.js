@@ -84,7 +84,7 @@ export const CAMERA_WAYPOINTS = [
   { t: 0.680, pos: [2.8, 9.4, -424.0], look: [-1.6, 9.8, -452.0], fov: 46, bank: -0.03 },
 
   // Act 06: 7-Edition Mechanical Orrery & 47 Mind-Game Portals
-  { t: 0.740, pos: [-2.9, 11.4, -476.0], look: [1.8, 11.2, -498.0], fov: 44, bank: 0.028 },
+  { t: 0.740, pos: [-2.4, 11.4, -475.0], look: [0.9, 11.2, -498.0], fov: 44, bank: 0.024 },
   { t: 0.782, pos: [0.0, 12.6, -514.0], look: [0.0, 13.8, -578.0], fov: 48, bank: 0.0 },
 
   // Act 07: 32,768-Shard Micro-Lattice -> 4-Order-of-Magnitude Planetary Pull-Back
@@ -124,9 +124,9 @@ export const SPATIAL_ANCHORS = {
     tetherOrigin: [0.5, 1.55, -43.2],
     tetherTarget: [1.35, 1.55, -44.6],
     milestones: [
-      { id: 'google', pos: [-3.4, 0.2, -55.5], rot: [0.0, 0.24, 0.0], plinthPos: [-3.4, -2.1, -55.5] },
-      { id: 'ucla', pos: [-1.2, 0.75, -61.0], rot: [0.0, 0.16, 0.0], plinthPos: [-1.2, -1.8, -61.0] },
-      { id: 'sjtu', pos: [1.3, 1.3, -66.5], rot: [0.0, -0.14, 0.0], plinthPos: [1.3, -1.5, -66.5] },
+      { id: 'google', pos: [-3.4, 0.75, -55.5], rot: [0.0, 0.24, 0.0], plinthPos: [-3.4, -2.1, -55.5] },
+      { id: 'ucla', pos: [-1.2, 1.30, -61.0], rot: [0.0, 0.16, 0.0], plinthPos: [-1.2, -1.8, -61.0] },
+      { id: 'sjtu', pos: [1.3, 1.85, -66.5], rot: [0.0, -0.14, 0.0], plinthPos: [1.3, -1.5, -66.5] },
     ],
   },
 
@@ -138,9 +138,9 @@ export const SPATIAL_ANCHORS = {
     tetherOrigin: [-0.2, 1.25, -94.2],
     tetherTarget: [-1.4, 0.9, -95.4],
     tierCallouts: [
-      { index: '01', pos: [-5.6, -1.35, -92.5], rot: [0.0, 0.28, 0.0], pin: [-4.1, -1.35, -94.5] },
-      { index: '02', pos: [-5.6, 0.35, -95.0], rot: [0.0, 0.28, 0.0], pin: [-4.1, 0.35, -95.8] },
-      { index: '03', pos: [-5.6, 2.05, -97.5], rot: [0.0, 0.28, 0.0], pin: [-4.1, 2.05, -97.2] },
+      { index: '01', pos: [-6.15, -1.35, -92.5], rot: [0.0, 0.28, 0.0], pin: [-4.1, -1.35, -94.5] },
+      { index: '02', pos: [-6.15, 0.35, -95.0], rot: [0.0, 0.28, 0.0], pin: [-4.1, 0.35, -95.8] },
+      { index: '03', pos: [-6.15, 2.05, -97.5], rot: [0.0, 0.28, 0.0], pin: [-4.1, 2.05, -97.2] },
     ],
   },
 
@@ -245,13 +245,13 @@ export const SPATIAL_ANCHORS = {
 
   playableOrrery: {
     sculpturePos: [3.2, 11.2, -498.0],
-    headerPos: [-2.9, 13.95, -493.5],
-    headerRot: [0.0, 0.22, 0.0],
+    headerPos: [-3.0, 14.35, -493.5],
+    headerRot: [0.0, 0.20, 0.0],
     portals: [
-      { id: 'seven-editions', pos: [-3.8, 11.6, -492.5], rot: [0.0, 0.25, 0.0], pin: [1.2, 11.7, -497.0] },
-      { id: 'daily-tech', pos: [-1.1, 11.6, -494.0], rot: [0.0, 0.16, 0.0], pin: [1.8, 11.5, -497.5] },
-      { id: 'devils-plan', pos: [-3.8, 9.55, -492.5], rot: [0.0, 0.25, 0.0], pin: [1.2, 10.6, -497.0] },
-      { id: 'the-genius', pos: [-1.1, 9.55, -494.0], rot: [0.0, 0.16, 0.0], pin: [1.8, 10.5, -497.5] },
+      { id: 'seven-editions', pos: [-4.65, 11.95, -492.5], rot: [0.0, 0.24, 0.0], pin: [1.2, 11.7, -497.0] },
+      { id: 'daily-tech', pos: [-1.35, 11.95, -494.0], rot: [0.0, 0.14, 0.0], pin: [1.8, 11.5, -497.5] },
+      { id: 'devils-plan', pos: [-4.65, 9.35, -492.5], rot: [0.0, 0.24, 0.0], pin: [1.2, 10.6, -497.0] },
+      { id: 'the-genius', pos: [-1.35, 9.35, -494.0], rot: [0.0, 0.14, 0.0], pin: [1.8, 10.5, -497.5] },
     ],
   },
 

@@ -384,8 +384,9 @@ function buildTetherSystem(mats, sharedUniforms) {
     0.05
   );
   SPATIAL_ANCHORS.identityCore.milestones.forEach((m, idx) => {
-    const topCapY = m.pos[1] - 0.52;
-    const textBottomY = m.pos[1] - 0.24;
+    // Plinth gold caps stay anchored below the raised milestone labels (+0.55m in choreography.js)
+    const topCapY = m.pos[1] - 1.08;
+    const textBottomY = m.pos[1] - 0.78;
     registerTether(
       [m.pos[0], textBottomY, m.pos[2]],
       [m.plinthPos[0], topCapY, m.plinthPos[2]],
@@ -433,28 +434,28 @@ function buildTetherSystem(mats, sharedUniforms) {
     const p = portal.pos;
     const pin = portal.pin;
     if (idx === 0) {
-      // Top-left ('seven-editions'): route cleanly OVER right-column 'daily-tech' at y = 12.58
+      // Top-left ('seven-editions'): route cleanly OVER enlarged right-column 'daily-tech' at y = 13.45
       registerTether(p, pin, '#d8b98a', 0.35, 0.12, {
         waypoints: [
-          [p[0] + 0.32, p[1] + 0.42, p[2] - 0.15],
-          [p[0] + 0.65, 12.58, p[2] - 0.65],
-          [0.28, 12.58, -495.8],
+          [p[0] + 0.45, p[1] + 0.76, p[2] - 0.15],
+          [p[0] + 0.85, 13.45, p[2] - 0.65],
+          [0.35, 13.45, -495.8],
           pin,
         ],
       });
     } else if (idx === 2) {
-      // Bottom-left ('devils-plan'): route cleanly UNDER right-column 'the-genius' at y = 8.62
+      // Bottom-left ('devils-plan'): route cleanly UNDER enlarged right-column 'the-genius' at y = 7.95
       registerTether(p, pin, '#7ca8d6', 0.35, 0.54, {
         waypoints: [
-          [p[0] + 0.32, p[1] - 0.42, p[2] - 0.15],
-          [p[0] + 0.65, 8.62, p[2] - 0.65],
-          [0.28, 8.62, -495.8],
+          [p[0] + 0.45, p[1] - 0.76, p[2] - 0.15],
+          [p[0] + 0.85, 7.95, p[2] - 0.65],
+          [0.35, 7.95, -495.8],
           pin,
         ],
       });
     } else {
-      // Right-column ('daily-tech' & 'the-genius'): emerge from right plaque edge straight to Orrery
-      const rightEdge = [p[0] + 0.88, p[1], p[2] - 0.25];
+      // Right-column ('daily-tech' & 'the-genius'): emerge from right edge of 0.0132-scaled desktop plaque
+      const rightEdge = [p[0] + 1.15, p[1], p[2] - 0.25];
       const elbow = [
         rightEdge[0] + (pin[0] - rightEdge[0]) * 0.58,
         rightEdge[1] + (pin[1] - rightEdge[1]) * 0.22,
@@ -583,7 +584,7 @@ function buildAct01Identity(mats, sharedUniforms) {
   const curvePoints = [];
 
   SPATIAL_ANCHORS.identityCore.milestones.forEach((m) => {
-    const topY = m.pos[1] - 0.52;
+    const topY = m.pos[1] - 1.08;
     const h = Math.max(0.8, topY - floorY);
     const localCenterY = h * 0.5;
 

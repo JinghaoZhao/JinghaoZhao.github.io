@@ -448,6 +448,8 @@ const state = {
   pointerSmoothY: 0.0,
   velocityBank: 0.0,
   currentBank: 0.0,
+  lastUserInputTime: -10.0,
+  detentArmed: false,
 
   time: 0.0,
   fps: 60.0,
@@ -500,6 +502,8 @@ function setProgress(pRaw, immediate = false) {
   const p = clamp(Number(pRaw) || 0, 0, 1);
   state.autoPlaying = false;
   state.shatterGlideActive = false;
+  state.detentArmed = false;
+  state.lastUserInputTime = state.time;
 
   if (p <= 0.002) {
     state.slidePhase = 'idle';
@@ -772,6 +776,8 @@ window.addEventListener(
 
     state.shatterGlideActive = false;
     state.targetProgress = nextTarget;
+    state.lastUserInputTime = state.time;
+    state.detentArmed = true;
   },
   { passive: false }
 );
@@ -859,6 +865,8 @@ window.addEventListener(
     } else if (state.slidePhase === 'shattered') {
       state.shatterGlideActive = false;
       state.targetProgress = nextTarget;
+      state.lastUserInputTime = state.time;
+      state.detentArmed = true;
     }
   },
   { passive: true }
@@ -888,6 +896,8 @@ window.addEventListener(
 // 3. Keyboard Navigation (ArrowRight / ArrowLeft / Space / [A] / [M] / [F])
 function stepStop(direction) {
   state.autoPlaying = false;
+  state.detentArmed = false;
+  state.lastUserInputTime = state.time;
   const ref = state.targetProgress;
 
   if (direction > 0) {
@@ -1078,10 +1088,41 @@ function stepAndRender(dt, immediateSync = false) {
 
     // Variable-speed Director Auto-Flight ([A])
     if (state.autoPlaying) {
+      state.detentArmed = false;
       const speed = computeDirectorAutoSpeed(state.progress);
       state.targetProgress = clamp(state.targetProgress + speed * dt, 0, 0.988);
       if (state.progress >= 0.985 && state.targetProgress >= 0.988) {
         state.autoPlaying = false;
+      }
+    }
+
+    // Gentle magnetic stop detent after wheel/touch coast settles within ±0.011 of a NAV_STOP
+    if (
+      state.detentArmed &&
+      !dragActive &&
+      !state.autoPlaying &&
+      !state.shatterGlideActive &&
+      state.slidePhase === 'shattered' &&
+      state.time - state.lastUserInputTime > 0.35 &&
+      Math.abs(state.velocity) < 0.006
+    ) {
+      let nearestStop = -1;
+      let nearestDist = 0.011;
+      for (let i = 1; i < NAV_STOPS.length; i++) {
+        const d = Math.abs(state.targetProgress - NAV_STOPS[i]);
+        if (d <= nearestDist) {
+          nearestDist = d;
+          nearestStop = NAV_STOPS[i];
+        }
+      }
+      if (nearestStop >= 0) {
+        state.targetProgress = damp(state.targetProgress, nearestStop, 2.4, dt);
+        if (Math.abs(state.targetProgress - nearestStop) < 1e-5) {
+          state.targetProgress = nearestStop;
+          state.detentArmed = false;
+        }
+      } else {
+        state.detentArmed = false;
       }
     }
   }
@@ -1157,12 +1198,25 @@ function stepAndRender(dt, immediateSync = false) {
     camera.updateProjectionMatrix();
   }
 
-  // Smooth pointer parallax (±0.32 world units, strictly zeroed at t < 0.02 so Slide 1 starts dead-flat!)
+  // Smooth pointer parallax (±0.32 world units desktop, subtly attenuated on compact; strictly zero at t < 0.02!)
+  const isCompact = vp.w < 960 || vp.aspect < 1.15;
   state.pointerSmoothX = damp(state.pointerSmoothX, state.pointerTargetX, 5.5, dt);
   state.pointerSmoothY = damp(state.pointerSmoothY, state.pointerTargetY, 5.5, dt);
   const parallaxMask = smoothstep(0.02, 0.048, state.progress);
+  const parallaxScale = isCompact ? 0.12 : 0.32;
 
-  forwardVec.subVectors(sample.look, sample.pos);
+  // Compact mode: softly attenuate lateral pos.x slalom swing across Acts 01-04 so camera glides poised & centered
+  const compactSlalomMask = isCompact
+    ? smoothstep(0.08, 0.12, state.progress) * (1.0 - smoothstep(0.54, 0.58, state.progress))
+    : 0.0;
+
+  finalPos.copy(sample.pos);
+  if (compactSlalomMask > 1e-5) {
+    finalPos.x *= lerp(1.0, 0.48, compactSlalomMask);
+  }
+  finalLook.copy(sample.look);
+
+  forwardVec.subVectors(finalLook, finalPos);
   if (forwardVec.lengthSq() < 1e-8) {
     forwardVec.set(0, 0, -1);
   } else {
@@ -1177,20 +1231,28 @@ function stepAndRender(dt, immediateSync = false) {
   }
   orthoUpVec.crossVectors(rightVec, forwardVec).normalize();
 
-  const pxOffset = state.pointerSmoothX * 0.32 * parallaxMask;
-  const pyOffset = state.pointerSmoothY * 0.32 * parallaxMask;
+  const pxOffset = state.pointerSmoothX * parallaxScale * parallaxMask;
+  const pyOffset = state.pointerSmoothY * parallaxScale * parallaxMask;
 
   finalPos
-    .copy(sample.pos)
     .addScaledVector(rightVec, pxOffset)
     .addScaledVector(orthoUpVec, pyOffset);
 
   finalLook
-    .copy(sample.look)
     .addScaledVector(rightVec, pxOffset * 0.55)
     .addScaledVector(orthoUpVec, pyOffset * 0.55);
 
-  // Recompute exact forward view axis after parallax offset
+  // Compact/portrait upward gallery pitch (~+7.5 deg): shifts sculptures cleanly into lower 56%-84% pedestal zone,
+  // eliminating the empty bottom void and opening 300px+ of pure dark sky above for zero text-sculpture collisions!
+  const galleryPitchMask = isCompact
+    ? smoothstep(0.055, 0.105, state.progress) * (1.0 - smoothstep(0.755, 0.805, state.progress))
+    : 0.0;
+  if (galleryPitchMask > 1e-5) {
+    const viewDist = Math.max(1.0, finalLook.distanceTo(finalPos));
+    finalLook.addScaledVector(orthoUpVec, viewDist * 0.132 * galleryPitchMask);
+  }
+
+  // Recompute exact forward view axis after parallax & compact pitch offset
   forwardVec.subVectors(finalLook, finalPos);
   if (forwardVec.lengthSq() < 1e-8) {
     forwardVec.set(0, 0, -1);
@@ -1206,10 +1268,13 @@ function stepAndRender(dt, immediateSync = false) {
   );
   state.velocityBank = damp(state.velocityBank, targetVelBank, 6.0, dt);
 
-  const totalBank =
+  let totalBank =
     sample.bank +
     state.velocityBank * parallaxMask +
     state.pointerSmoothX * -0.011 * parallaxMask;
+  if (isCompact) {
+    totalBank = clamp(totalBank * 0.15, -0.005, 0.005);
+  }
   state.currentBank = Number.isFinite(totalBank) ? totalBank : 0.0;
 
   camera.position.copy(finalPos);

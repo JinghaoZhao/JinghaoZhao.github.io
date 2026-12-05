@@ -356,9 +356,9 @@ body.lang-zh .sp-caption {
   align-items: center;
   gap: 6px;
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: var(--ivory);
   text-decoration: none;
   padding-bottom: 4px;
@@ -368,7 +368,7 @@ body.lang-zh .sp-caption {
 }
 
 body.lang-zh .sp-link {
-  font-size: 14px;
+  font-size: 14.5px;
   letter-spacing: 0.06em;
 }
 
@@ -655,7 +655,7 @@ body.lang-zh .slide0-override-line:last-child {
 
 /* Act 01 Stepped Plinth Milestone Markers */
 .sp-milestone {
-  width: 224px;
+  width: 204px;
   position: relative;
   padding-bottom: 18px;
 }
@@ -971,8 +971,8 @@ body.lang-zh .sp-worlds-header .sp-display-lg {
 /* Act 06: 4 Playable Portal Plaques */
 .sp-portal-plaque {
   display: block;
-  width: 256px;
-  padding: 14px 16px 14px 17px;
+  width: 238px;
+  padding: 13px 14px 14px 15px;
   text-decoration: none;
   color: var(--ivory);
   transition: border-color 0.24s ease, background 0.24s ease;
@@ -986,7 +986,7 @@ body.lang-zh .sp-worlds-header .sp-display-lg {
 
 .sp-portal-tag {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--champagne);
@@ -1011,15 +1011,15 @@ body.lang-zh .sp-portal-title {
 .sp-portal-desc {
   margin: 0 0 11px 0;
   font-family: var(--font-sans);
-  font-size: 12.5px;
-  line-height: 1.48;
+  font-size: 13.5px;
+  line-height: 1.46;
   color: var(--ivory-soft);
 }
 
 .sp-portal-cta {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--champagne-bright);
@@ -1438,10 +1438,239 @@ body.lb-compact .sp-replay-btn {
   color: var(--ivory-soft);
 }
 
+body.lb-compact .sp-cme-block .sp-display-lg {
+  font-size: 30px;
+  line-height: 1.14;
+}
+
+body.lang-zh.lb-compact .sp-cme-block .sp-display-lg {
+  font-size: 26px;
+  line-height: 1.24;
+}
+
+body.lb-compact .sp-cme-block .sp-provenance {
+  margin-top: 8px;
+  font-size: 11.5px;
+}
+
+body.lb-compact .sp-cme-block .sp-links {
+  gap: 4px 12px;
+  margin-top: 8px;
+}
+
+body.lb-compact .sp-cme-block .sp-link {
+  font-size: 13px;
+  padding: 6px 0 4px 0;
+}
+
 /* Compact Slide 0: hide left blue strip so it never crosses jz. or ← */
 body.lb-compact .slide0-sheet::before,
 body.lb-compact .slide0-inner::before {
   display: none;
+}
+
+/* Short-phone compact polish (real mobile Chrome ~390x640 / 360x640) */
+body.lb-short .sp-display-xl {
+  font-size: 46px;
+}
+
+body.lang-zh.lb-short .sp-display-xl {
+  font-size: 38px;
+}
+
+body.lb-short .sp-display-lg {
+  font-size: 33px;
+}
+
+body.lang-zh.lb-short .sp-display-lg {
+  font-size: 27px;
+}
+
+body.lb-short .sp-cme-block .sp-display-lg {
+  font-size: 26px;
+  line-height: 1.12;
+}
+
+body.lb-short .sp-cme-block .sp-body {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+body.lb-short .sp-cme-block .sp-provenance {
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+body.lb-short .sp-cme-block .sp-links {
+  margin-top: 4px;
+  gap: 2px 12px;
+}
+
+body.lb-short .sp-project-name {
+  font-size: 40px;
+}
+
+body.lb-short .sp-project-headline {
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+
+body.lb-short .sp-hairline {
+  margin: 10px 0 10px 0;
+}
+
+body.lb-short .sp-kicker,
+body.lb-short .sp-project-meta {
+  margin-bottom: 8px;
+}
+
+body.lb-short .sp-lead {
+  font-size: 17px;
+}
+
+body.lb-short .sp-lead-italic {
+  font-size: 20px;
+}
+
+body.lb-short .sp-caption {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+body.lb-short .sp-worlds-header .sp-display-lg {
+  font-size: 26px;
+  line-height: 1.14;
+}
+
+body.lang-zh.lb-short .sp-worlds-header .sp-display-lg {
+  font-size: 22px;
+}
+
+body.lb-short .sp-portal-plaque {
+  padding: 8px 10px 9px 11px;
+}
+
+body.lb-short .sp-portal-tag {
+  font-size: 10.5px;
+  margin-bottom: 3px;
+}
+
+body.lb-short .sp-portal-title {
+  font-size: 16.5px;
+  margin-bottom: 4px;
+}
+
+body.lang-zh.lb-short .sp-portal-title {
+  font-size: 15px;
+}
+
+body.lb-short .sp-portal-desc {
+  font-size: 12.5px;
+  line-height: 1.34;
+  margin-bottom: 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+body.lb-short .sp-portal-cta {
+  font-size: 11px;
+  padding: 2px 0;
+}
+
+body.lb-short .sp-horizon-question {
+  font-size: 28px;
+  line-height: 1.14;
+}
+
+body.lang-zh.lb-short .sp-horizon-question {
+  font-size: 24px;
+  line-height: 1.28;
+}
+
+body.lb-short .sp-horizon-sub {
+  margin-top: 6px;
+  font-size: 14.5px;
+}
+
+body.lb-short .sp-horizon-links {
+  margin-top: 10px;
+  gap: 6px 6px;
+}
+
+body.lb-short .sp-horizon-links .sp-link {
+  padding: 6px 12px;
+  font-size: 13.5px;
+}
+
+body.lb-short .sp-replay-wrap {
+  margin-top: 8px;
+}
+
+body.lb-short .sp-replay-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+/* Short-phone Slide 0 (640/900 = 0.71x slab scale -> bump CSS sizes so rendered text >= 13.5px) */
+body.lb-short .slide0-inner {
+  padding: 64px 20px 84px;
+}
+
+body.lb-short .slide0-topbar {
+  padding-bottom: 12px;
+  font-size: 13px;
+}
+
+body.lb-short .slide0-title {
+  font-size: 36px;
+}
+
+body.lang-zh.lb-short .slide0-title {
+  font-size: 32px;
+}
+
+body.lb-short .slide0-subtitle {
+  font-size: 19px;
+  margin: 10px 0 18px 0;
+}
+
+body.lb-short .slide0-bullets {
+  gap: 10px;
+}
+
+body.lb-short .slide0-bullet {
+  font-size: 19.5px;
+  line-height: 1.38;
+}
+
+body.lb-short .slide0-override {
+  margin-top: 16px;
+  min-height: 132px;
+}
+
+body.lb-short .slide0-jam-badge {
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+body.lb-short .slide0-override-lines {
+  font-size: 24px;
+}
+
+body.lang-zh.lb-short .slide0-override-lines {
+  font-size: 22px;
+}
+
+body.lb-short .slide0-footer {
+  padding-top: 12px;
+  font-size: 14.5px;
+}
+
+body.lb-short .slide0-sound-hint,
+body.lb-short .slide0-counter {
+  font-size: 13px;
 }
 
 /* Slide 0 on portrait phones: tighter vertical rhythm inside the 900px-tall slab */
@@ -1736,7 +1965,7 @@ body.lb-portrait .slide0-override {
     top: 8px;
     left: 12px;
     gap: 6px;
-    max-width: calc(100vw - 262px);
+    max-width: calc(100vw - 168px);
   }
 
   .wc-wordmark {
@@ -1751,10 +1980,12 @@ body.lb-portrait .slide0-override {
 
   .wc-trigger {
     padding: 0 5px;
+    font-size: 11.5px;
     letter-spacing: 0.04em;
   }
 
   .wc-chapter {
+    font-size: 11.5px;
     letter-spacing: 0.04em;
   }
 
@@ -1765,8 +1996,8 @@ body.lb-portrait .slide0-override {
   }
 
   .wc-hint {
-    font-size: 9.5px;
-    letter-spacing: 0.05em;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
     padding: 0 10px;
   }
 
