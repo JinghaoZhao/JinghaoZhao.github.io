@@ -434,12 +434,12 @@ function buildScaleExplosionShards() {
       pTmp[2] = z;
     }
 
-    // Statically keep Stage-A corridor open around m0 (`10^0 m`) and m2 (`10^2 m`)
+    // Statically keep generous Stage-A corridor open around m0 (`10^0 m`) and m2 (`10^2 m`)
     if (markers[0]) {
-      clearSphereStatic(pTmp, markers[0].pos[0], markers[0].pos[1], markers[0].pos[2], 5.2);
+      clearSphereStatic(pTmp, markers[0].pos[0], markers[0].pos[1], markers[0].pos[2], 7.8);
     }
     if (markers[1]) {
-      clearSphereStatic(pTmp, markers[1].pos[0], markers[1].pos[1], markers[1].pos[2], 21.0);
+      clearSphereStatic(pTmp, markers[1].pos[0], markers[1].pos[1], markers[1].pos[2], 36.0);
     }
 
     aMicroPos[i * 3 + 0] = pTmp[0];
@@ -517,10 +517,10 @@ function buildScaleExplosionShards() {
       uMicroCenter: { value: new THREE.Vector3(mcx, mcy, mcz) },
       uPlanetCenter: { value: new THREE.Vector3(pcx, pcy, pcz) },
       uPlanetRadius: { value: planetRadius - OCCLUDER_OFFSET },
-      uMarker0: { value: new THREE.Vector4(m0[0], m0[1], m0[2], 5.4) },
-      uMarker1: { value: new THREE.Vector4(m1[0], m1[1], m1[2], 23.0) },
-      uMarker2: { value: new THREE.Vector4(m2[0], m2[1], m2[2], 108.0) },
-      uMarker3: { value: new THREE.Vector4(m3[0], m3[1], m3[2], 265.0) },
+      uMarker0: { value: new THREE.Vector4(m0[0], m0[1], m0[2], 8.8) },
+      uMarker1: { value: new THREE.Vector4(m1[0], m1[1], m1[2], 46.0) },
+      uMarker2: { value: new THREE.Vector4(m2[0], m2[1], m2[2], 185.0) },
+      uMarker3: { value: new THREE.Vector4(m3[0], m3[1], m3[2], 380.0) },
     },
     vertexShader: /* glsl */ `
       attribute vec3 aLocalNormal;
@@ -548,6 +548,7 @@ function buildScaleExplosionShards() {
       varying float vForceGlow;
       varying float vSettle;
       varying float vHorizonCrown;
+      varying float vTextQuiet;
 
       // Ashima 3D Simplex Noise with analytical gradient (vec4(grad.xyz, value))
       vec4 permute(vec4 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
@@ -696,17 +697,17 @@ function buildScaleExplosionShards() {
         float stageBPhi = aPlanetParam.z + uTime * 0.008 * (1.0 - uSettle);
         float horizonBand = aPlanetParam.w;
 
-        // Stage C settles smoothly onto [thetaH - 0.028, thetaH] so ZERO shards poke above horizon into sky!
-        float deltaTheta = horizonBand * 0.028;
-        float targetTheta = mix(stageBTheta, max(0.02, thetaH - deltaTheta), uSettle);
+        // Stage C settles smoothly onto [thetaH - 0.030, thetaH - 0.008] with razor-clean curve (ZERO bump at phi=0!)
+        float deltaTheta = horizonBand * 0.022;
+        float targetTheta = mix(stageBTheta, max(0.02, thetaH - 0.008 - deltaTheta), uSettle);
         float orbitalDrift = uTime * (0.0045 + 0.0035 * fract(phase * 3.7)) * (0.35 + 0.65 * horizonBand);
-        float targetPhi = mix(stageBPhi, phiHor + sin(orbitalDrift + phase * 6.2831) * 0.012, uSettle);
+        float targetPhi = mix(stageBPhi, phiHor + sin(orbitalDrift + phase * 6.2831) * 0.010, uSettle);
 
         vec3 ringDir = cos(targetPhi) * B_up + sin(targetPhi) * B_right;
         vec3 sphereNormal = normalize(cos(targetTheta) * U + sin(targetTheta) * ringDir);
 
-        // Orbit radius sits 1.6m..4.6m above R_occ so hardware z-buffer never z-fights
-        float radialLift = mix(2.2 + 5.5 * fract(phase * 7.13), 1.4 + 2.2 * (1.0 - horizonBand), uSettle);
+        // Orbit radius hugs R_occ uniformly in Stage C (0.8..1.8m) so grazing silhouette is laser-smooth
+        float radialLift = mix(2.2 + 5.5 * fract(phase * 7.13), 0.75 + 1.05 * (1.0 - horizonBand), uSettle);
         vec3 planetSurfacePos = uPlanetCenter + sphereNormal * (uPlanetRadius + radialLift);
 
         // Sweeping 4-order-of-magnitude curved mid-flight expansion arc during Stage B
@@ -721,10 +722,18 @@ function buildScaleExplosionShards() {
 
         // Open protective reading corridors around all 4 giant CSS3D scale markers (10^0 m .. 10^7 m)
         float corridorStrength = 1.0 - uSettle * 0.95;
-        worldPos = repelCorridor(worldPos, uMarker0, corridorStrength);
-        worldPos = repelCorridor(worldPos, uMarker1, corridorStrength);
-        worldPos = repelCorridor(worldPos, uMarker2, corridorStrength);
-        worldPos = repelCorridor(worldPos, uMarker3, corridorStrength);
+        worldPos = repelCorridor(worldPos, uMarker0, corridorStrength * 1.18);
+        worldPos = repelCorridor(worldPos, uMarker1, corridorStrength * 1.25);
+        worldPos = repelCorridor(worldPos, uMarker2, corridorStrength * 1.25);
+        worldPos = repelCorridor(worldPos, uMarker3, corridorStrength * 1.20);
+
+        // Soft screen-sightline calm mask so shards passing directly behind active scale typography dim subtly
+        vec3 viewSpaceCenter = (viewMatrix * vec4(worldPos, 1.0)).xyz;
+        float vsDepth = max(1.0, -viewSpaceCenter.z);
+        vec2 vsAng = viewSpaceCenter.xy / vsDepth;
+        float centerCalm = 1.0 - smoothstep(0.08, 0.28, length((vsAng - vec2(0.0, 0.06)) * vec2(0.85, 1.15)));
+        float scaleActWindow = smoothstep(0.76, 0.79, uProgress) * (1.0 - smoothstep(0.895, 0.93, uProgress));
+        float textQuiet = centerCalm * scaleActWindow;
 
         // Tactile 3D Mouse-Ray Vortex & Repulsion Forcefield (silky magnetic eddy, never a harsh hole)
         vec3 toShard = worldPos - uMouseRayOrigin;
@@ -767,11 +776,10 @@ function buildScaleExplosionShards() {
         bladeRight = brLen > 0.001 ? bladeRight / brLen : vec3(1.0, 0.0, 0.0);
         vec3 bladeUp = normalize(cross(bladeForward, bladeRight));
 
-        // Multi-scale blade sizing:
-        // Stage A (~0.22m sleek watchmaker needle) -> Stage B (~3.5m orbital streamer) -> Stage C (~3.8m horizon node)
-        float nearTaper = mix(smoothstep(2.2, 7.5, dCam) * 0.55 + 0.45, 1.0, uUnfold);
-        float baseLen = mix(0.23, 3.55, uUnfold);
-        baseLen = mix(baseLen, 3.85, uSettle) * sizeVar * reveal * nearTaper;
+        // Multi-scale blade sizing: sleek refined needles with subtle taper inside text sightline
+        float nearTaper = mix(smoothstep(2.2, 8.5, dCam) * 0.62 + 0.38, 1.0, uUnfold);
+        float baseLen = mix(0.20, 3.25, uUnfold);
+        baseLen = mix(baseLen, 3.45, uSettle) * sizeVar * reveal * nearTaper * (1.0 - 0.58 * textQuiet);
         float baseWid = mix(0.155, 0.28, uUnfold);
         baseWid = mix(baseWid, 0.22, uSettle) * baseLen;
         float baseThick = mix(0.115, 0.20, uUnfold);
@@ -815,6 +823,7 @@ function buildScaleExplosionShards() {
         vForceGlow = fieldMask;
         vSettle = uSettle;
         vHorizonCrown = exp(-phiHor * phiHor * 1.85) * (1.0 - horizonBand * 0.75);
+        vTextQuiet = textQuiet;
 
         if (reveal <= 0.001) {
           gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -832,6 +841,7 @@ function buildScaleExplosionShards() {
       varying float vForceGlow;
       varying float vSettle;
       varying float vHorizonCrown;
+      varying float vTextQuiet;
 
       void main() {
         // Blend smooth blade normal with crisp screen-space geometric facet normal
@@ -858,21 +868,22 @@ function buildScaleExplosionShards() {
         float specKey = pow(max(dot(N, H), 0.0), 28.0);
         float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
 
-        // Anodized titanium / brushed metallic reflectance
-        vec3 studioLit = vBaseColor * (0.14 + 0.56 * ndlKey + 0.18 * ndlRim)
-                       + mix(vBaseColor, vec3(0.95, 0.91, 0.84), 0.45) * (specKey * 0.46 + fresnel * 0.24)
-                       + vec3(0.84, 0.70, 0.48) * (vForceGlow * 0.26);
+        // Anodized titanium / brushed champagne & cobalt metallic reflectance (calm behind scale markers!)
+        vec3 studioLit = vBaseColor * (0.12 + 0.56 * ndlKey + 0.22 * ndlRim)
+                       + mix(vBaseColor, vec3(0.96, 0.88, 0.74), 0.50) * (specKey * 0.52 + fresnel * 0.28)
+                       + vec3(0.88, 0.72, 0.46) * (vForceGlow * 0.30);
+        studioLit *= (1.0 - 0.68 * vTextQuiet);
 
-        // Stage C orbital horizon illumination: warm champagne-gold crest + calm twilight wings
-        vec3 horizonSunCol = mix(vec3(0.24, 0.38, 0.64), vec3(0.88, 0.73, 0.49), vHorizonCrown);
-        vec3 orbitalLit = vBaseColor * (0.06 + 0.24 * ndlSun)
-                        + horizonSunCol * (0.16 + 0.28 * vHorizonCrown + 0.12 * fresnel);
+        // Stage C orbital horizon illumination: warm liquid champagne-gold crest + serene twilight wings
+        vec3 horizonSunCol = mix(vec3(0.22, 0.39, 0.68), vec3(0.94, 0.76, 0.48), vHorizonCrown);
+        vec3 orbitalLit = vBaseColor * (0.05 + 0.22 * ndlSun)
+                        + horizonSunCol * (0.14 + 0.30 * vHorizonCrown + 0.14 * fresnel);
 
         vec3 col = mix(studioLit, orbitalLit, vSettle);
 
         // Calibrated HDR ceiling:
-        // Stage A/B <= 0.92; Stage C <= 0.46 (so shard + <=0.68 additive atmo limb stays <= 1.14 <= 1.18!)
-        float maxLum = mix(0.92, 0.46, vSettle);
+        // Stage A/B <= 0.88; Stage C <= 0.44 (so shard + <=0.70 additive atmo limb stays <= 1.14 <= 1.18!)
+        float maxLum = mix(0.88, 0.44, vSettle);
         col = min(col, vec3(maxLum));
 
         gl_FragColor = vec4(col, 1.0);
@@ -1218,15 +1229,15 @@ function buildPlanetaryHorizon() {
         // Keep dark obsidian planet disc calm while letting the grazing horizon crest glow
         float bodyAtten = mix(0.26, 1.0, limbPass);
 
-        // Upper Rayleigh sapphire-cobalt (#5889D0) + Warm Champagne-Gold (#E6CFA8) sunrise crest
-        vec3 colRayleigh  = vec3(0.105, 0.265, 0.650) * fRayleigh * (1.0 - goldExtinct * 0.72);
-        vec3 colChampagne = vec3(0.560, 0.405, 0.200) * fAmber;
-        vec3 colSunrise   = vec3(0.420, 0.325, 0.175) * fCrest;
+        // Upper Rayleigh sapphire-cobalt (#5889D0) + Warm Liquid Champagne-Gold (#E8CCA0) sunrise crest
+        vec3 colRayleigh  = vec3(0.105, 0.275, 0.675) * fRayleigh * (1.0 - goldExtinct * 0.74);
+        vec3 colChampagne = vec3(0.620, 0.445, 0.215) * fAmber;
+        vec3 colSunrise   = vec3(0.465, 0.355, 0.185) * fCrest;
 
         vec3 col = (colRayleigh + colChampagne + colSunrise) * (bodyAtten * reveal * breath);
 
-        // Strict HDR clamp <= 0.68 so combined with opaque horizon shards (<= 0.46) total <= 1.14 <= 1.18!
-        col = min(col, vec3(0.68));
+        // Strict HDR clamp <= 0.70 so combined with opaque horizon shards (<= 0.44) total <= 1.14 <= 1.18!
+        col = min(col, vec3(0.70));
         if (max(col.r, max(col.g, col.b)) < 0.0004) discard;
 
         gl_FragColor = vec4(col, 1.0);

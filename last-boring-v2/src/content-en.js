@@ -107,7 +107,7 @@ export const CONTENT_EN = {
     headline: 'Google Cloud × CME Group',
     headlineItalic: 'Ultra-low-latency financial markets.',
     body: 'Contributing on the GCE Bare Metal side to bring dedicated physical compute and deterministic networking to global financial markets.',
-    provenance: 'Public platform context via Google Cloud (U4 compute) & CME Group.',
+    provenance: 'Public platform context via Google\u00A0Cloud (U4\u00A0compute) &\u00A0CME\u00A0Group.',
     links: [
       {
         label: 'Google Cloud U4 Architecture ↗',
@@ -190,7 +190,7 @@ export const CONTENT_EN = {
   research: {
     kicker: '05  /  PUBLISHED RESEARCH  ·  2019–2023',
     headline: 'Twelve Peer-Reviewed Works',
-    sub: 'SIGCOMM  ·  MobiCom (×4)  ·  NSDI (×2)  ·  IEEE TMC  ·  IEEE/ACM TON  ·  TOSN  ·  CNS  ·  IJCNN',
+    sub: 'SIGCOMM  ·  MobiCom\u00A0(×4)  ·  NSDI\u00A0(×2)  ·  IEEE\u00A0TMC  ·  IEEE/ACM\u00A0TON  ·  TOSN  ·  CNS  ·  IJCNN',
     papers: [
       {
         num: '01',
@@ -286,28 +286,28 @@ export const CONTENT_EN = {
       'seven-editions': {
         tag: '7 DAILY EDITIONS',
         title: 'Rotating Homepage Atelier',
-        desc: 'Classic · Prism · Monolith · Scope · Cinema · Orbital · Spatial.',
+        desc: 'Seven daily visual editions of one identity.',
         cta: 'Enter Atelier ↗',
         url: '../../editions/',
       },
       'daily-tech': {
         tag: 'DEEP-READ ARCHIVE',
         title: 'Daily Technology Dispatches',
-        desc: 'Architectural synthesis on AI inference, silicon, and cloud systems.',
+        desc: 'Deep synthesis on AI inference, silicon & cloud.',
         cta: 'Read Dispatches ↗',
         url: '../../daily-tech/',
       },
       'devils-plan': {
         tag: '27 PLAYABLE GAMES',
         title: "The Devil's Plan S3 Arena",
-        desc: 'Full browser simulations of 27 high-stakes game-theory matches.',
+        desc: '27 playable game-theory & strategy matches.',
         cta: 'Play Arena ↗',
         url: '../../devils-plan-s3/',
       },
       'the-genius': {
         tag: '20 DEATH MATCHES',
         title: 'The Genius (S1–S4) Arena',
-        desc: 'Interactive psychological & mathematical Death Match archive.',
+        desc: '20 interactive mathematical & mind Death Matches.',
         cta: 'Enter Matches ↗',
         url: '../../the-genius-death-match/',
       },

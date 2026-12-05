@@ -86,6 +86,19 @@ function formatAuthors(authors) {
   );
 }
 
+function formatScaleExponent(expStr) {
+  const raw = String(expStr ?? '').trim();
+  const supMap = {
+    '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4',
+    '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+  };
+  const m = raw.match(/^10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s*(.*)$/);
+  if (!m) return escapeHtml(raw);
+  const digits = m[1].replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (c) => supMap[c] || c);
+  const unit = m[2] ? `<span class="sp-scale-unit">${escapeHtml(m[2])}</span>` : '';
+  return `<span class="sp-scale-base">10</span><sup class="sp-scale-sup">${escapeHtml(digits)}</sup>${unit}`;
+}
+
 function linkAttrs(url) {
   const safeUrl = escapeHtml(url);
   if (/^https?:\/\//i.test(String(url || ''))) {
@@ -323,7 +336,7 @@ export function createSpatialDOM({
   `;
 
   const slideSheetEl = slideOuter.querySelector('.slide0-sheet');
-  const slideStrikeEls = Array.from(slideOuter.querySelectorAll('.slide0-strike'));
+  const slideBulletTextEls = Array.from(slideOuter.querySelectorAll('.slide0-bullet-text'));
   const slideOverrideLineEls = Array.from(
     slideOuter.querySelectorAll('.slide0-override-line')
   );
@@ -349,6 +362,7 @@ export function createSpatialDOM({
   let lastSlidePhase = '';
   let lastTypedChars = -1;
   let lastStrikeBucket = -1;
+  let curtainFast = false;
 
   function updateSlide0(progress, slidePhase, typedRatio) {
     const isShattered = slidePhase === 'shattered' || progress > 0.032;
@@ -357,6 +371,11 @@ export function createSpatialDOM({
     if (shouldRevealRoom !== curtainRevealed) {
       curtainRevealed = shouldRevealRoom;
       curtainEl.classList.toggle('is-revealed', shouldRevealRoom);
+    }
+    const shouldRevealFast = progress >= 0.012;
+    if (shouldRevealFast !== curtainFast) {
+      curtainFast = shouldRevealFast;
+      curtainEl.classList.toggle('is-revealed-fast', shouldRevealFast);
     }
 
     if (isShattered) {
@@ -377,8 +396,8 @@ export function createSpatialDOM({
     if (slidePhase !== lastSlidePhase) {
       slideSheetEl.classList.toggle('is-jammed', jammed);
       if (!jammed) {
-        for (let i = 0; i < slideStrikeEls.length; i++) {
-          slideStrikeEls[i].style.transform = 'scaleX(0)';
+        for (let i = 0; i < slideBulletTextEls.length; i++) {
+          slideBulletTextEls[i].style.setProperty('--strike', '0%');
         }
         for (let i = 0; i < slideOverrideLineEls.length; i++) {
           slideOverrideLineEls[i].textContent = '';
@@ -395,10 +414,10 @@ export function createSpatialDOM({
       const strikeBucket = Math.round(ratio * 40);
       if (strikeBucket !== lastStrikeBucket) {
         lastStrikeBucket = strikeBucket;
-        for (let i = 0; i < slideStrikeEls.length; i++) {
+        for (let i = 0; i < slideBulletTextEls.length; i++) {
           const start = i * 0.09;
           const s = clamp((ratio + 0.08 - start) / 0.18, 0, 1);
-          slideStrikeEls[i].style.transform = `scaleX(${s.toFixed(3)})`;
+          slideBulletTextEls[i].style.setProperty('--strike', `${(s * 100).toFixed(1)}%`);
         }
       }
 
@@ -442,8 +461,9 @@ export function createSpatialDOM({
     pos: idAnchor.heroTextPos,
     rot: idAnchor.heroTextRot,
     scale: idAnchor.cssScale,
-    nearFade: [2.0, 5.2],
+    nearFade: [8.8, 12.0], // Dissolves smoothly before camera passes at t=0.142 (zero lens blow-up!)
     farFade: [21.0, 31.0],
+    maxProgress: 0.140,
     html: `
       <section class="sp-hero-block">
         <p class="sp-kicker"><span class="sp-kicker-dot"></span>${escapeHtml(idContent.kicker)}</p>
@@ -496,7 +516,7 @@ export function createSpatialDOM({
     pos: bmAnchor.mainTextPos,
     rot: bmAnchor.mainTextRot,
     scale: bmAnchor.cssScale,
-    nearFade: [2.0, 5.2],
+    nearFade: [8.2, 11.4],
     farFade: [21.0, 31.0],
     html: `
       <section class="sp-bare-block">
@@ -519,13 +539,13 @@ export function createSpatialDOM({
 
     tierNodes.push(
       addSpatialNode({
-        pos: tAnchor.pos,
+        pos: [tAnchor.pos[0] - 1.24, tAnchor.pos[1], tAnchor.pos[2]], // Generous clearance off upper-left Bare Metal canopy standoff
         rot: tAnchor.rot,
-        scale: 0.0128, // Desktop polish: matches shifted x=-6.15 callouts
-        nearFade: [1.8, 4.8],
+        scale: 0.0112,
+        nearFade: [7.6, 10.8],
         farFade: [21.5, 31.0],
         html: `
-          <article class="sp-tier-callout">
+          <article class="sp-tier-callout sp-tier-callout--${i + 1}">
             <div class="sp-tier-head">
               <span class="sp-tier-idx">${escapeHtml(tData.index)}</span>
               <h3 class="sp-tier-title">${escapeHtml(tData.title)}</h3>
@@ -548,7 +568,7 @@ export function createSpatialDOM({
     pos: cmeAnchor.textPos,
     rot: cmeAnchor.textRot,
     scale: cmeAnchor.cssScale,
-    nearFade: [2.0, 5.2],
+    nearFade: [8.2, 11.4],
     farFade: [21.0, 31.0],
     interactive: true,
     html: `
@@ -591,7 +611,7 @@ export function createSpatialDOM({
       pos: pAnchor.textPos,
       rot: pAnchor.textRot,
       scale: 0.0112,
-      nearFade: [2.0, 5.2],
+      nearFade: [8.4, 11.6],
       farFade: [21.0, 31.0],
       interactive: true,
       html: `
@@ -625,9 +645,9 @@ export function createSpatialDOM({
       addSpatialNode({
         pos: tagTf.pos,
         rot: tagTf.rot,
-        scale: 0.0095,
-        nearFade: [1.6, 4.2],
-        farFade: [21.0, 31.0],
+        scale: 0.0132,
+        nearFade: [3.2, 6.2],
+        farFade: [23.0, 33.0],
         html: `<span class="sp-discipline-tag">${escapeHtml(acemapDisciplines[i])}</span>`,
       })
     );
@@ -642,9 +662,10 @@ export function createSpatialDOM({
   const researchHeaderNode = addSpatialNode({
     pos: resAnchor.headerPos,
     rot: resAnchor.headerRot,
-    scale: 0.0178,
-    nearFade: [4.5, 8.5],
+    scale: 0.0168,
+    nearFade: [13.5, 17.5],
     farFade: [24.0, 38.0],
+    maxProgress: 0.650,
     html: `
       <header class="sp-section-header">
         <p class="sp-kicker"><span class="sp-kicker-dot"></span>${escapeHtml(resContent.kicker)}</p>
@@ -664,9 +685,9 @@ export function createSpatialDOM({
     const node = addSpatialNode({
       pos: tf.pos,
       rot: tf.rot,
-      scale: 0.0124,
-      nearFade: [6.4, 10.2],
-      farFade: [17.0, 24.5], // Desktop polish: eliminates 04 vs 06 corner touch
+      scale: 0.0116,
+      nearFade: [7.4, 10.8],
+      farFade: [14.8, 19.6], // Crisp 2-3 foreground cards with zero card-on-card bounding-box overlap!
       interactive: true,
       html: `
         <article class="sp-wafer sp-paper-plate ${sideClass}">
@@ -733,12 +754,13 @@ export function createSpatialDOM({
 
   // =========================================================================
   // ACT 07: 4 MONUMENTAL 3D SCALE MARKERS (10^0 m .. 10^7 m)
+  // Mutually exclusive progress windows prevent side-by-side double-vision!
   // =========================================================================
   const scaleFadeTable = {
-    m0: { nearFade: [2.0, 5.5], farFade: [28.0, 58.0], minProgress: 0.72 },
-    m2: { nearFade: [6.0, 18.0], farFade: [115.0, 225.0], minProgress: 0.75 },
-    m4: { nearFade: [24.0, 75.0], farFade: [600.0, 960.0], minProgress: 0.78 },
-    m7: { nearFade: [60.0, 175.0], farFade: [840.0, 1520.0], minProgress: 0.81 },
+    m0: { nearFade: [2.0, 5.5], farFade: [28.0, 58.0], minProgress: 0.755, maxProgress: 0.810 },
+    m2: { nearFade: [6.0, 18.0], farFade: [115.0, 225.0], minProgress: 0.804, maxProgress: 0.844 },
+    m4: { nearFade: [24.0, 75.0], farFade: [600.0, 960.0], minProgress: 0.838, maxProgress: 0.874 },
+    m7: { nearFade: [60.0, 175.0], farFade: [840.0, 1520.0], minProgress: 0.868, maxProgress: 0.945 },
   };
 
   const markerNodes = [];
@@ -755,11 +777,12 @@ export function createSpatialDOM({
       nearFade: cfg.nearFade,
       farFade: cfg.farFade,
       minProgress: cfg.minProgress,
-      maxProgress: 0.965,
+      minProgressRamp: 0.012,
+      maxProgress: cfg.maxProgress,
       role: 'scaleMarker',
       html: `
         <div class="sp-scale-marker">
-          <div class="sp-scale-exp">${escapeHtml(marker.exponent)}</div>
+          <div class="sp-scale-exp">${formatScaleExponent(marker.exponent)}</div>
           <div class="sp-scale-rule"></div>
           <p class="sp-scale-label">${escapeHtml(mText.label)}</p>
           <p class="sp-scale-sub">${escapeHtml(mText.sub)}</p>
@@ -1010,6 +1033,11 @@ export function createSpatialDOM({
     for (let i = 0; i < spatialNodes.length; i++) {
       applyBase(spatialNodes[i]);
     }
+    // Reset any compact minHeight equalization on portal plaques before desktop display
+    for (let i = 0; i < portalNodes.length; i++) {
+      const card = portalNodes[i].inner.querySelector('.sp-portal-plaque');
+      if (card) card.style.minHeight = '';
+    }
     stageHorizon(vp);
   }
 
@@ -1042,7 +1070,7 @@ export function createSpatialDOM({
     });
     configureLiveBlock(cmeNode, CHAPTERS[3].stop, vp, {
       ...singleOpts,
-      budget: vp.shortCompact ? 1.02 : blockBudget,
+      budget: vp.shortCompact ? 0.84 : vp.portrait ? 0.86 : 0.92,
       nearFade: [6.5, 10.5],
       farFade: [23.0, 34.0],
       yawTilt: 0.03,
@@ -1051,15 +1079,15 @@ export function createSpatialDOM({
     // Act 02 secondary tier callouts hidden in compact mode
     for (let i = 0; i < tierNodes.length; i++) hideNode(tierNodes[i]);
 
-    // Act 01B: 3 milestones as a crisp stepped diagonal staircase centered on live sightline
+    // Act 01B: 3 milestones cleanly above gleaming gold plinth crowns (accounts for +6.5m compact pullback!)
     if (milestoneNodes.length) {
       const cam = cameraAt(0.16);
       const fov = adaptedFov(cam.fov, vp.aspect);
-      const cssW = 248;
-      const heights = milestoneNodes.map((n) => measureNode(n).h || 140);
-      const gap = vp.shortCompact ? 0.035 : 0.045;
-      const budget = vp.shortCompact ? 1.48 : vp.portrait ? 1.38 : 1.52;
-      let ratio = Math.min(1.25, (vp.w * 0.64) / cssW);
+      const cssW = 268;
+      const heights = milestoneNodes.map((n) => measureNode(n).h || 120);
+      const gap = vp.shortCompact ? 0.020 : 0.026;
+      const budget = vp.shortCompact ? 0.98 : vp.portrait ? 0.98 : 0.96;
+      let ratio = Math.min(1.18, (vp.w * 0.68) / cssW);
       const sumH = heights.reduce((a, b) => a + b, 0);
       const gapsTotal = gap * (heights.length - 1);
       ratio = Math.min(ratio, ((budget - gapsTotal) * vp.h) / (2 * sumH));
@@ -1067,16 +1095,17 @@ export function createSpatialDOM({
       const margin = 0.06;
       const xs = [-1 + margin + wN / 2, 0, 1 - margin - wN / 2];
       const yaws = [0.03, 0, -0.03];
-      let top = topNdc;
+      let top = topNdc + 0.025;
       for (let i = 0; i < milestoneNodes.length; i++) {
         const node = milestoneNodes[i];
         const z = node.base.pos[2]; // -55.5, -61.0, -66.5
-        const refDepth = Math.max(6.0, cam.pos[2] - z);
+        // Matches app.js milestonesCompactMask (+6.5m pullback at t=0.16) so all 3 stay crisp 100% scale & opacity!
+        const refDepth = Math.max(6.0, (cam.pos[2] + 6.5) - z);
         const scale = ratio * worldPerPx(refDepth, fov, vp);
         const hN = (2 * heights[i] * ratio) / vp.h;
         node.obj.scale.setScalar(scale);
         node.nearFade = [5.5, 8.5];
-        node.farFade = [23.0, 31.0];
+        node.farFade = [34.0, 44.0];
         node.minProgress = 0.136;
         node.minProgressRamp = 0.018;
         node.maxProgress = 0.195;
@@ -1138,9 +1167,10 @@ export function createSpatialDOM({
     // Act 05: header crowns the atrium and dissolves cleanly before lens blow-up at t=0.655!
     configureLiveBlock(researchHeaderNode, 0.635, vp, {
       ...singleOpts,
-      budget: vp.shortCompact ? 0.52 : 0.60,
+      budget: vp.shortCompact ? 0.44 : 0.48,
       nearFade: [12.5, 16.5],
       farFade: [25.0, 36.0],
+      maxProgress: 0.650,
       yawTilt: 0,
     });
 
@@ -1149,7 +1179,7 @@ export function createSpatialDOM({
       const paperFov = adaptedFov(48, vp.aspect);
       const ratio = widthRatio(330, vp, 0.84, 420);
       const scale = ratio * worldPerPx(13.6, paperFov, vp);
-      const paperNdcY = vp.shortCompact ? -0.16 : -0.14;
+      const paperNdcY = vp.shortCompact ? -0.08 : -0.06;
       for (let i = 0; i < paperNodes.length; i++) {
         const node = paperNodes[i];
         node.obj.scale.setScalar(scale);
@@ -1171,25 +1201,32 @@ export function createSpatialDOM({
       }
     }
 
-    // Act 06: centred header + 2x2 portal cluster on live sightline (leaves brass Orrery gleaming below!)
+    // Act 06: centred header + equal-height 2x2 portal cluster in upper <=56% sky (generous daylight for Orrery!)
     {
       const cam = cameraAt(0.74);
       const fov = adaptedFov(cam.fov, vp.aspect);
       const z = worldsAnchor.headerPos[2]; // -493.5
       const refDepth = Math.max(10.0, cam.pos[2] - z); // 18.5m
-      const headerH = measureNode(worldsHeaderNode).h || 105;
+      const headerH = measureNode(worldsHeaderNode).h || 86;
       const portalW = 176;
-      const portalH = portalNodes.map((n) => measureNode(n).h || 180);
+      const portalH = portalNodes.map((n) => measureNode(n).h || 140);
       const row1 = Math.max(portalH[0] || 0, portalH[1] || 0);
       const row2 = Math.max(portalH[2] || 0, portalH[3] || 0);
-      const gapHead = vp.shortCompact ? 0.03 : 0.045;
-      const gapRow = vp.shortCompact ? 0.025 : 0.035;
+      // Equalize heights across each row so the 2x2 grid is a razor-crisp Swiss architectural matrix
+      const rowHeights = [row1, row1, row2, row2];
+      for (let i = 0; i < portalNodes.length; i++) {
+        const card = portalNodes[i].inner.querySelector('.sp-portal-plaque');
+        if (card) card.style.minHeight = `${rowHeights[i]}px`;
+      }
+      const gapHead = vp.shortCompact ? 0.024 : 0.030;
+      const gapRow = vp.shortCompact ? 0.022 : 0.026;
       const gapCol = 0.035;
-      // Short phone (640px) keeps grid in upper ~56% (1.14 NDC) so Orrery shines cleanly below
-      const budget = vp.shortCompact ? 1.16 : vp.portrait ? 1.38 : 1.44;
+      // Keep entire 2x2 grid inside upper ~52% (<= 1.04 NDC) on BOTH Phone (390x640) and Foldable (720x840)
+      const budget = vp.shortCompact ? 0.98 : vp.portrait ? 1.02 : 1.00;
+      const act06Top = topNdc + 0.025;
 
       let rH = widthRatio(340, vp, 0.86, 440);
-      let rP = Math.min(1.25, (vp.w * 0.44) / portalW);
+      let rP = Math.min(1.22, (vp.w * 0.44) / portalW);
       const contentN = (2 * (headerH * rH + (row1 + row2) * rP)) / vp.h;
       const avail = budget - gapHead - gapRow;
       if (contentN > avail) {
@@ -1209,8 +1246,8 @@ export function createSpatialDOM({
       worldsHeaderNode.liveTrack = {
         z,
         ndcX: 0,
-        ndcY: topNdc - headNdcH / 2,
-        topNdc: topNdc,
+        ndcY: act06Top - headNdcH / 2,
+        topNdc: act06Top,
         measuredH: headerH,
         scale: headScale,
         yawTilt: 0,
@@ -1219,7 +1256,7 @@ export function createSpatialDOM({
 
       const wN = (2 * portalW * rP) / vp.w;
       const colX = gapCol / 2 + wN / 2;
-      const row1Top = topNdc - headNdcH - gapHead;
+      const row1Top = act06Top - headNdcH - gapHead;
       const row2Top = row1Top - (2 * row1 * rP) / vp.h - gapRow;
       const portalScale = rP * worldPerPx(refDepth, fov, vp);
 
@@ -1227,7 +1264,8 @@ export function createSpatialDOM({
         const node = portalNodes[i];
         const isLeft = i % 2 === 0;
         const rowTop = i < 2 ? row1Top : row2Top;
-        const hN = (2 * (portalH[i] || row1) * rP) / vp.h;
+        const eqH = rowHeights[i] || row1;
+        const hN = (2 * eqH * rP) / vp.h;
         node.obj.scale.setScalar(portalScale);
         node.nearFade = [8.5, 12.0];
         node.farFade = [24.0, 34.0];
@@ -1239,7 +1277,7 @@ export function createSpatialDOM({
           ndcX: isLeft ? -colX : colX,
           ndcY: rowTop - hN / 2,
           topNdc: null,
-          measuredH: portalH[i] || row1,
+          measuredH: eqH,
           scale: portalScale,
           yawTilt: isLeft ? 0.03 : -0.03,
           pitchTilt: 0,
@@ -1251,7 +1289,7 @@ export function createSpatialDOM({
     for (let i = 0; i < markerNodes.length; i++) {
       const node = markerNodes[i];
       const cfg = SCALE_MARKER_COMPACT[node.markerId] || SCALE_MARKER_COMPACT.m0;
-      const fitRatio = Math.min(1.22, (vp.w * 0.76) / 320);
+      const fitRatio = Math.min(1.26, (vp.w * 0.78) / 320);
       const scale = fitRatio * worldPerPx(cfg.refDepth, adaptedFov(cfg.refFov, vp.aspect), vp);
       const nearFadeC = [
         Math.max(node.base.nearFade[0], cfg.refDepth * 0.55),
@@ -1267,7 +1305,7 @@ export function createSpatialDOM({
       node.liveTrack = {
         z: node.base.pos[2],
         ndcX: 0,
-        ndcY: 0.24,
+        ndcY: node.markerId === 'm7' ? 0.42 : 0.26,
         topNdc: null,
         measuredH: 150,
         scale,
@@ -1641,8 +1679,9 @@ export function createSpatialDOM({
           p
         );
       }
-      if (node.maxProgress < 1.0 && node.role === 'scaleMarker') {
-        opacity *= 1.0 - smoothstep(node.maxProgress - 0.008, node.maxProgress, p);
+      if (node.maxProgress < 1.0) {
+        const rampOut = node.role === 'scaleMarker' ? 0.009 : 0.014;
+        opacity *= 1.0 - smoothstep(node.maxProgress - rampOut, node.maxProgress, p);
       }
 
       if (opacity < 0.008) {

@@ -101,11 +101,16 @@ body {
   background: var(--slide-paper);
   pointer-events: none;
   opacity: 1;
-  transition: opacity 0.54s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #slide-curtain.is-revealed {
   opacity: 0;
+}
+
+#slide-curtain.is-revealed-fast {
+  opacity: 0;
+  transition: none;
 }
 
 #css3d-layer {
@@ -319,12 +324,14 @@ body.lang-zh .sp-lead-italic {
   font-weight: 400;
   line-height: 1.64;
   color: var(--ivory-soft);
+  text-wrap: pretty;
 }
 
 body.lang-zh .sp-body {
   font-size: 16px;
   line-height: 1.8;
   letter-spacing: 0.02em;
+  line-break: strict;
 }
 
 .sp-caption {
@@ -506,17 +513,17 @@ body.lang-zh .slide0-title {
   font-size: 0.75em;
 }
 
+.slide0-bullet-text {
+  display: inline;
+  background-image: linear-gradient(var(--slide-fault), var(--slide-fault));
+  background-repeat: no-repeat;
+  background-position: 0 56%;
+  background-size: var(--strike, 0%) 2.2px;
+  transition: background-size 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .slide0-strike {
-  position: absolute;
-  left: 0;
-  right: -6px;
-  top: 53%;
-  height: 2.5px;
-  background: var(--slide-fault);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
+  display: none;
 }
 
 .slide0-sheet.is-jammed .slide0-bullet {
@@ -637,11 +644,51 @@ body.lang-zh .slide0-override-line:last-child {
 }
 
 .sp-bare-block {
-  width: 484px;
+  width: 516px;
+  padding-top: 26px;
+}
+
+.sp-bare-block .sp-display-lg {
+  font-size: 52px;
+  line-height: 1.05;
+}
+
+body.lang-zh .sp-bare-block {
+  padding-top: 12px;
 }
 
 .sp-cme-block {
-  width: 476px;
+  width: 456px;
+  padding-top: 26px;
+}
+
+.sp-cme-block .sp-display-lg {
+  font-size: 44px;
+  line-height: 1.08;
+}
+
+.sp-cme-block .sp-display-italic {
+  font-size: 42px;
+  text-wrap: balance;
+}
+
+.sp-cme-block .sp-hairline--to-right {
+  width: calc(100% + 58px);
+}
+
+body.lang-zh .sp-cme-block {
+  padding-top: 22px;
+}
+
+body.lang-zh .sp-cme-block .sp-display-lg {
+  font-size: 33.5px;
+  line-height: 1.24;
+  white-space: nowrap;
+}
+
+body.lang-zh .sp-cme-block .sp-display-italic {
+  font-size: 32px;
+  white-space: nowrap;
 }
 
 .sp-provenance {
@@ -710,18 +757,35 @@ body.lang-zh .sp-milestone-place {
   line-height: 1.5;
   color: var(--ivory-muted);
   margin: 0;
+  text-wrap: pretty;
 }
 
-/* Act 02 Spatial Tier Callouts */
+body.lang-zh .sp-milestone-note {
+  font-size: 13.5px;
+  line-height: 1.54;
+}
+
+/* Act 02 Spatial Tier Callouts (Swiss right-aligned architectural blueprint column) */
 .sp-tier-callout {
-  width: 244px;
+  width: 224px;
   position: relative;
-  padding-right: 14px;
+  text-align: right;
+  padding-right: 0;
+}
+
+/* Compensates single-line height on Tier 03 so .sp-tier-rule stays 0.0px locked to WebGL tether! */
+.sp-tier-callout--3 {
+  padding-top: 26px;
+}
+
+body.lang-zh .sp-tier-callout--3 {
+  padding-top: 0;
 }
 
 .sp-tier-head {
   display: flex;
   align-items: baseline;
+  justify-content: flex-end;
   gap: 10px;
   margin-bottom: 6px;
 }
@@ -732,35 +796,38 @@ body.lang-zh .sp-milestone-place {
   font-weight: 500;
   letter-spacing: 0.14em;
   color: var(--champagne);
+  flex-shrink: 0;
 }
 
 .sp-tier-title {
   font-family: var(--font-display);
-  font-size: 25px;
+  font-size: 22.5px;
   font-weight: 400;
   line-height: 1.1;
   color: var(--ivory);
+  white-space: nowrap;
   margin: 0;
 }
 
 body.lang-zh .sp-tier-title {
-  font-size: 20px;
+  font-size: 19.5px;
   font-weight: 600;
 }
 
 .sp-tier-rule {
   height: 1px;
-  width: calc(100% + 26px);
+  width: calc(100% + 18px);
   margin: 8px 0 9px 0;
-  background: linear-gradient(90deg, rgba(243, 239, 230, 0.14), var(--champagne));
+  background: linear-gradient(90deg, transparent, rgba(243, 239, 230, 0.18) 28%, var(--champagne));
 }
 
 .sp-tier-detail {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 13.5px;
+  line-height: 1.48;
   color: var(--ivory-soft);
+  text-wrap: pretty;
 }
 
 /* Act 04 Seven Systems Installations */
@@ -809,6 +876,11 @@ body.lang-zh .sp-tier-title {
   text-shadow: var(--display-shadow);
 }
 
+.sp-project--gpt-code-learner .sp-project-name {
+  font-size: 54px;
+  white-space: nowrap;
+}
+
 .sp-project-headline {
   margin: 0 0 10px 0;
   font-family: var(--font-display);
@@ -816,13 +888,15 @@ body.lang-zh .sp-tier-title {
   font-size: 24px;
   line-height: 1.28;
   color: #ede4d4;
+  text-wrap: balance;
 }
 
 body.lang-zh .sp-project-headline {
   font-style: normal;
   font-weight: 600;
-  font-size: 21px;
+  font-size: 20px;
   line-height: 1.48;
+  text-wrap: balance;
 }
 
 /* Acemap Floating 3D Discipline Word-Tags */
@@ -830,12 +904,15 @@ body.lang-zh .sp-project-headline {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  padding: 4px 10px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 12.5px;
+  font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #efe7d8;
+  color: #f6efe2;
   white-space: nowrap;
+  background: radial-gradient(ellipse at center, rgba(6, 7, 9, 0.74) 0%, rgba(6, 7, 9, 0.42) 52%, rgba(6, 7, 9, 0) 78%);
   text-shadow: var(--optical-shadow);
 }
 
@@ -856,7 +933,7 @@ body.lang-zh .sp-discipline-tag {
    ========================================================================== */
 
 .sp-section-header {
-  width: 620px;
+  width: 680px;
   text-align: center;
 }
 
@@ -868,25 +945,33 @@ body.lang-zh .sp-discipline-tag {
   margin: 12px auto 0 auto;
   font-family: var(--font-mono);
   font-size: 11.5px;
-  line-height: 1.6;
+  line-height: 1.65;
   letter-spacing: 0.1em;
   color: var(--ivory-muted);
   text-wrap: balance;
 }
 
 .sp-worlds-header {
-  width: 580px;
+  width: 650px;
+}
+
+.sp-worlds-header .sp-display-lg {
+  font-size: 49px;
+  line-height: 1.06;
+  white-space: nowrap;
 }
 
 body.lang-zh .sp-worlds-header .sp-display-lg {
-  font-size: 40px;
+  font-size: 38px;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .sp-wafer {
-  background: linear-gradient(135deg, rgba(10, 13, 20, 0.88), rgba(7, 9, 14, 0.78));
-  border: 1px solid rgba(216, 185, 138, 0.22);
+  background: linear-gradient(135deg, rgba(11, 14, 22, 0.90), rgba(7, 9, 15, 0.82));
+  border: 1px solid rgba(216, 185, 138, 0.24);
   border-left: 2px solid var(--champagne);
+  box-shadow: inset 0 1px 0 rgba(243, 239, 230, 0.08), 0 16px 40px rgba(0, 0, 0, 0.52);
 }
 
 /* Act 05: 12 Helical Publication Plates */
@@ -970,18 +1055,20 @@ body.lang-zh .sp-worlds-header .sp-display-lg {
 
 /* Act 06: 4 Playable Portal Plaques */
 .sp-portal-plaque {
-  display: block;
+  display: flex;
+  flex-direction: column;
   width: 238px;
-  padding: 13px 14px 14px 15px;
+  min-height: 168px;
+  padding: 14px 15px 15px 16px;
   text-decoration: none;
   color: var(--ivory);
   transition: border-color 0.24s ease, background 0.24s ease;
 }
 
 .sp-portal-plaque:hover {
-  border-color: rgba(216, 185, 138, 0.42);
+  border-color: rgba(216, 185, 138, 0.46);
   border-left-color: var(--champagne-bright);
-  background: linear-gradient(135deg, rgba(18, 22, 32, 0.94), rgba(10, 13, 20, 0.86));
+  background: linear-gradient(135deg, rgba(18, 22, 32, 0.95), rgba(10, 13, 20, 0.88));
 }
 
 .sp-portal-tag {
@@ -1000,6 +1087,7 @@ body.lang-zh .sp-worlds-header .sp-display-lg {
   font-weight: 400;
   line-height: 1.14;
   color: var(--ivory);
+  text-wrap: balance;
 }
 
 body.lang-zh .sp-portal-title {
@@ -1009,15 +1097,18 @@ body.lang-zh .sp-portal-title {
 }
 
 .sp-portal-desc {
-  margin: 0 0 11px 0;
+  margin: 0 0 12px 0;
   font-family: var(--font-sans);
   font-size: 13.5px;
   line-height: 1.46;
   color: var(--ivory-soft);
+  text-wrap: pretty;
 }
 
 .sp-portal-cta {
   display: inline-block;
+  align-self: flex-start;
+  margin-top: auto;
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.1em;
@@ -1032,18 +1123,47 @@ body.lang-zh .sp-portal-title {
    ========================================================================== */
 
 .sp-scale-marker {
-  width: 410px;
+  position: relative;
+  width: 420px;
+}
+
+/* Frameless optical dark mist behind Act 07 scale typography so shards never fight contrast */
+.sp-scale-marker::before {
+  content: '';
+  position: absolute;
+  inset: -44px -56px -44px -56px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 44% 52%, rgba(6, 7, 9, 0.84) 0%, rgba(6, 7, 9, 0.56) 46%, rgba(6, 7, 9, 0) 76%);
 }
 
 .sp-scale-exp {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 84px;
+  display: inline-flex;
+  align-items: baseline;
+  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-size: 86px;
   font-weight: 400;
+  font-variant-numeric: lining-nums;
   line-height: 0.94;
   letter-spacing: -0.02em;
   color: var(--ivory);
   text-shadow: var(--display-shadow);
+}
+
+.sp-scale-sup {
+  font-size: 0.54em;
+  line-height: 0;
+  position: relative;
+  top: -0.44em;
+  margin-left: 0.03em;
+  color: var(--champagne-bright);
+}
+
+.sp-scale-unit {
+  margin-left: 0.18em;
+  font-size: 0.88em;
+  letter-spacing: 0;
 }
 
 .sp-scale-rule {
@@ -1056,29 +1176,29 @@ body.lang-zh .sp-portal-title {
 .sp-scale-label {
   margin: 0 0 5px 0;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--champagne);
+  color: var(--champagne-bright);
 }
 
 body.lang-zh .sp-scale-label {
-  font-size: 13.5px;
+  font-size: 14px;
   letter-spacing: 0.12em;
 }
 
 .sp-scale-sub {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 14.5px;
   line-height: 1.5;
-  color: var(--ivory-soft);
+  color: var(--ivory);
 }
 
 /* Act 08: Quiet Horizon Centered Composition */
 .sp-horizon {
-  width: 820px;
+  width: 840px;
   text-align: center;
 }
 
@@ -1089,25 +1209,25 @@ body.lang-zh .sp-scale-label {
 .sp-horizon-question {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 72px;
+  font-size: 76px;
   font-weight: 400;
   line-height: 1.04;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.016em;
   color: var(--ivory);
   text-shadow: var(--display-shadow);
 }
 
 body.lang-zh .sp-horizon-question {
-  font-size: 54px;
+  font-size: 58px;
   font-weight: 600;
-  line-height: 1.22;
+  line-height: 1.2;
   letter-spacing: 0.03em;
 }
 
 .sp-horizon-sub {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: 18.5px;
   line-height: 1.6;
   color: var(--ivory-soft);
 }
@@ -1117,8 +1237,14 @@ body.lang-zh .sp-horizon-question {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 16px 28px;
-  margin-top: 28px;
+  gap: 16px 32px;
+  margin-top: 30px;
+}
+
+.sp-horizon-links .sp-link {
+  font-size: 16px;
+  letter-spacing: 0.055em;
+  padding-bottom: 5px;
 }
 
 .sp-replay-wrap {
@@ -1156,6 +1282,12 @@ body.lb-compact .sp-bare-block,
 body.lb-compact .sp-cme-block,
 body.lb-compact .sp-project {
   width: 340px;
+  padding-top: 0;
+}
+
+body.lb-compact .sp-bare-block .sp-display-lg {
+  font-size: 38px;
+  line-height: 1.08;
 }
 
 body.lb-compact .sp-display-xl {
@@ -1180,12 +1312,17 @@ body.lb-compact .sp-project-name {
   line-height: 1.02;
 }
 
+body.lb-compact .sp-project--gpt-code-learner .sp-project-name {
+  font-size: 36px;
+  white-space: nowrap;
+}
+
 body.lb-compact .sp-project-headline {
   font-size: 21px;
 }
 
 body.lang-zh.lb-compact .sp-project-headline {
-  font-size: 18.5px;
+  font-size: 17.5px;
 }
 
 body.lb-compact .sp-lead {
@@ -1194,7 +1331,7 @@ body.lb-compact .sp-lead {
 }
 
 body.lb-compact .sp-lead-italic {
-  font-size: 22px;
+  font-size: 19.5px;
 }
 
 body.lang-zh.lb-compact .sp-lead {
@@ -1207,7 +1344,17 @@ body.lang-zh.lb-compact .sp-lead-italic {
 }
 
 body.lb-compact .sp-caption {
-  font-size: 14px;
+  font-size: 11.4px;
+  letter-spacing: 0.005em;
+}
+
+body.lang-zh.lb-compact .sp-caption {
+  font-size: 11.3px;
+  letter-spacing: 0;
+}
+
+body.lb-compact .sp-cme-block .sp-hairline--to-right {
+  width: 100%;
 }
 
 body.lb-compact .sp-hairline {
@@ -1262,7 +1409,7 @@ body.lb-compact .sp-links .sp-link {
 }
 
 body.lb-compact .sp-milestone {
-  width: 250px;
+  width: 268px;
   padding-bottom: 0;
 }
 
@@ -1270,16 +1417,27 @@ body.lb-compact .sp-milestone::after {
   display: none;
 }
 
+body.lb-compact .sp-milestone-era {
+  margin-bottom: 3px;
+}
+
 body.lb-compact .sp-milestone-place {
-  font-size: 27px;
+  font-size: 25px;
+  margin-bottom: 2px;
 }
 
 body.lang-zh.lb-compact .sp-milestone-place {
-  font-size: 21px;
+  font-size: 20px;
+}
+
+body.lb-compact .sp-milestone-role {
+  margin-bottom: 4px;
+  font-size: 13px;
 }
 
 body.lb-compact .sp-milestone-note {
-  font-size: 14.5px;
+  font-size: 13.5px;
+  line-height: 1.42;
 }
 
 body.lb-compact .sp-discipline-tag {
@@ -1321,46 +1479,55 @@ body.lb-compact .sp-worlds-header {
   width: 340px;
 }
 
+body.lb-compact .sp-worlds-header .sp-kicker {
+  margin-bottom: 8px;
+}
+
 body.lb-compact .sp-worlds-header .sp-display-lg {
-  font-size: 32px;
+  font-size: 29px;
   line-height: 1.12;
+  white-space: nowrap;
 }
 
 body.lang-zh.lb-compact .sp-worlds-header .sp-display-lg {
-  font-size: 27px;
-  line-height: 1.3;
+  font-size: 24px;
+  line-height: 1.24;
+  white-space: nowrap;
 }
 
 body.lb-compact .sp-portal-plaque {
   width: 176px;
-  padding: 12px 12px 13px 13px;
+  min-height: 0;
+  padding: 10px 11px 11px 12px;
 }
 
 body.lb-compact .sp-portal-tag {
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
 }
 
 body.lb-compact .sp-portal-title {
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.16;
+  margin-bottom: 5px;
 }
 
 body.lang-zh.lb-compact .sp-portal-title {
-  font-size: 16px;
-  line-height: 1.32;
+  font-size: 15px;
+  line-height: 1.28;
 }
 
 body.lb-compact .sp-portal-desc {
-  font-size: 14px;
-  line-height: 1.42;
-  margin-bottom: 9px;
+  font-size: 12.8px;
+  line-height: 1.38;
+  margin-bottom: 8px;
 }
 
 body.lb-compact .sp-portal-cta {
-  font-size: 12.5px;
+  font-size: 11px;
   letter-spacing: 0.06em;
-  padding: 6px 0 3px 0;
+  padding: 4px 0 2px 0;
 }
 
 body.lb-compact .sp-scale-marker {
@@ -1368,99 +1535,117 @@ body.lb-compact .sp-scale-marker {
 }
 
 body.lb-compact .sp-scale-exp {
-  font-size: 66px;
+  font-size: 68px;
 }
 
 body.lb-compact .sp-horizon {
   width: 340px;
 }
 
-/* Act 08 compact: drop decorative kicker & hairline so the block fits above the limb glow */
-body.lb-compact .sp-horizon .sp-kicker,
-body.lb-compact .sp-horizon .sp-hairline--center {
+/* Act 08 compact: drop kicker, keep delicate gold hairline rule for architectural continuity */
+body.lb-compact .sp-horizon .sp-kicker {
   display: none;
 }
 
 body.lb-compact .sp-horizon-question {
-  font-size: 34px;
+  font-size: 36px;
   line-height: 1.12;
 }
 
 body.lang-zh.lb-compact .sp-horizon-question {
   font-size: 28px;
-  line-height: 1.32;
+  line-height: 1.3;
   letter-spacing: 0.02em;
   text-wrap: balance;
   word-break: keep-all;
 }
 
 body.lb-compact .sp-hairline--center {
-  width: 140px;
-  margin: 14px auto;
+  width: 96px;
+  margin: 12px auto 11px auto;
 }
 
 body.lb-compact .sp-horizon-sub {
-  margin-top: 10px;
+  margin-top: 0;
   font-size: 15px;
   line-height: 1.5;
 }
 
 body.lb-compact .sp-horizon-links {
-  gap: 7px 7px;
-  margin-top: 14px;
+  gap: 8px 20px;
+  margin-top: 16px;
 }
 
-body.lb-compact .sp-horizon-links .sp-link,
-body.lb-compact .sp-replay-btn {
-  padding: 8px 14px;
-  background: rgba(8, 10, 16, 0.78);
-  border: 1px solid rgba(216, 185, 138, 0.42);
-  border-radius: 999px;
-  font-size: 13px;
-  letter-spacing: 0.04em;
+/* Swiss architectural hairline links (matching Desktop museum restraint — ZERO bubbly 999px pills!) */
+body.lb-compact .sp-horizon-links .sp-link {
+  padding: 6px 2px 5px 2px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(216, 185, 138, 0.48);
+  border-radius: 0;
+  font-size: 14px;
+  letter-spacing: 0.045em;
   line-height: 1.2;
   color: var(--ivory);
 }
 
 body.lb-compact .sp-horizon-links .sp-link--primary {
-  border-color: var(--champagne);
+  border-bottom-width: 1.5px;
+  border-bottom-color: var(--champagne);
   color: var(--champagne-bright);
 }
 
 body.lb-compact .sp-replay-wrap {
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 body.lb-compact .sp-replay-btn {
+  padding: 5px 2px 4px 2px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(243, 239, 230, 0.30);
+  border-radius: 0;
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: var(--ivory-soft);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  color: var(--ivory-muted);
 }
 
 body.lb-compact .sp-cme-block .sp-display-lg {
-  font-size: 30px;
+  font-size: 29px;
   line-height: 1.14;
 }
 
 body.lang-zh.lb-compact .sp-cme-block .sp-display-lg {
-  font-size: 26px;
+  font-size: 21.5px;
   line-height: 1.24;
+  white-space: nowrap;
+}
+
+body.lang-zh.lb-compact .sp-cme-block .sp-display-italic {
+  font-size: 21.5px;
+  white-space: nowrap;
+}
+
+body.lb-compact .sp-cme-block .sp-body {
+  font-size: 14.5px;
+  line-height: 1.48;
 }
 
 body.lb-compact .sp-cme-block .sp-provenance {
-  margin-top: 8px;
+  margin-top: 6px;
   font-size: 11.5px;
+  line-height: 1.4;
 }
 
 body.lb-compact .sp-cme-block .sp-links {
-  gap: 4px 12px;
-  margin-top: 8px;
+  gap: 2px 16px;
+  margin-top: 6px;
 }
 
 body.lb-compact .sp-cme-block .sp-link {
   font-size: 13px;
-  padding: 6px 0 4px 0;
+  padding: 5px 0 4px 0;
 }
 
 /* Compact Slide 0: hide left blue strip so it never crosses jz. or ← */
@@ -1491,6 +1676,17 @@ body.lb-short .sp-cme-block .sp-display-lg {
   line-height: 1.12;
 }
 
+body.lb-short .sp-cme-block .sp-display-italic {
+  font-size: 25px;
+}
+
+body.lang-zh.lb-short .sp-cme-block .sp-display-lg,
+body.lang-zh.lb-short .sp-cme-block .sp-display-italic {
+  font-size: 21px;
+  line-height: 1.24;
+  white-space: nowrap;
+}
+
 body.lb-short .sp-cme-block .sp-body {
   font-size: 15px;
   line-height: 1.5;
@@ -1508,6 +1704,10 @@ body.lb-short .sp-cme-block .sp-links {
 
 body.lb-short .sp-project-name {
   font-size: 40px;
+}
+
+body.lb-short .sp-project--gpt-code-learner .sp-project-name {
+  font-size: 33px;
 }
 
 body.lb-short .sp-project-headline {
@@ -1529,17 +1729,17 @@ body.lb-short .sp-lead {
 }
 
 body.lb-short .sp-lead-italic {
-  font-size: 20px;
+  font-size: 18.5px;
 }
 
 body.lb-short .sp-caption {
   margin-top: 8px;
-  font-size: 13px;
+  font-size: 11.5px;
 }
 
 body.lb-short .sp-worlds-header .sp-display-lg {
-  font-size: 26px;
-  line-height: 1.14;
+  font-size: 25px;
+  line-height: 1.12;
 }
 
 body.lang-zh.lb-short .sp-worlds-header .sp-display-lg {
@@ -1551,36 +1751,32 @@ body.lb-short .sp-portal-plaque {
 }
 
 body.lb-short .sp-portal-tag {
-  font-size: 10.5px;
+  font-size: 10px;
   margin-bottom: 3px;
 }
 
 body.lb-short .sp-portal-title {
-  font-size: 16.5px;
+  font-size: 15.5px;
   margin-bottom: 4px;
 }
 
 body.lang-zh.lb-short .sp-portal-title {
-  font-size: 15px;
+  font-size: 14.5px;
 }
 
 body.lb-short .sp-portal-desc {
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.34;
   margin-bottom: 6px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 body.lb-short .sp-portal-cta {
-  font-size: 11px;
+  font-size: 10.5px;
   padding: 2px 0;
 }
 
 body.lb-short .sp-horizon-question {
-  font-size: 28px;
+  font-size: 30px;
   line-height: 1.14;
 }
 
@@ -1589,28 +1785,33 @@ body.lang-zh.lb-short .sp-horizon-question {
   line-height: 1.28;
 }
 
+body.lb-short .sp-hairline--center {
+  width: 82px;
+  margin: 10px auto 9px auto;
+}
+
 body.lb-short .sp-horizon-sub {
-  margin-top: 6px;
-  font-size: 14.5px;
+  margin-top: 0;
+  font-size: 14px;
 }
 
 body.lb-short .sp-horizon-links {
-  margin-top: 10px;
-  gap: 6px 6px;
+  margin-top: 12px;
+  gap: 6px 16px;
 }
 
 body.lb-short .sp-horizon-links .sp-link {
-  padding: 6px 12px;
+  padding: 5px 2px 4px 2px;
   font-size: 13.5px;
 }
 
 body.lb-short .sp-replay-wrap {
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 body.lb-short .sp-replay-btn {
-  padding: 6px 12px;
-  font-size: 12px;
+  padding: 4px 2px;
+  font-size: 11px;
 }
 
 /* Short-phone Slide 0 (640/900 = 0.71x slab scale -> bump CSS sizes so rendered text >= 13.5px) */
@@ -1706,9 +1907,9 @@ body.lb-portrait .slide0-override {
   font-size: 12px;
   line-height: 1;
   letter-spacing: 0.1em;
-  color: rgba(243, 239, 230, 0.86);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
-  transition: color 0.45s ease;
+  color: rgba(243, 239, 230, 0.90);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.82);
+  transition: color 0.18s ease;
 }
 
 #whisper-chrome.is-on-paper {
@@ -1822,8 +2023,9 @@ body.lb-portrait .slide0-override {
   font-size: 10.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(243, 239, 230, 0.62);
-  transition: opacity 0.6s ease, color 0.45s ease;
+  color: rgba(243, 239, 230, 0.78);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.92);
+  transition: opacity 0.4s ease, color 0.2s ease;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1831,11 +2033,12 @@ body.lb-portrait .slide0-override {
 }
 
 #whisper-chrome.is-on-paper .wc-hint {
-  color: rgba(22, 27, 36, 0.56);
+  color: rgba(22, 27, 36, 0.62);
+  text-shadow: none;
 }
 
 .wc-hint.is-quiet {
-  opacity: 0.48;
+  opacity: 0.72;
 }
 
 .wc-rail-row {

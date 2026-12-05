@@ -201,20 +201,20 @@ export function bakeStudioEnvironment(renderer) {
 
     let r, g, b;
     if (y >= 0) {
-      const t = Math.pow(y, 0.65);
-      r = 0.032 + (0.068 - 0.032) * t;
-      g = 0.036 + (0.075 - 0.036) * t;
-      b = 0.046 + (0.092 - 0.046) * t;
+      const t = Math.pow(y, 0.62);
+      r = 0.068 + (0.145 - 0.068) * t;
+      g = 0.075 + (0.158 - 0.075) * t;
+      b = 0.094 + (0.192 - 0.094) * t;
     } else {
       const t = Math.pow(-y, 0.55);
-      r = 0.032 + (0.010 - 0.032) * t;
-      g = 0.036 + (0.012 - 0.036) * t;
-      b = 0.046 + (0.016 - 0.046) * t;
+      r = 0.068 + (0.022 - 0.068) * t;
+      g = 0.075 + (0.026 - 0.075) * t;
+      b = 0.094 + (0.036 - 0.094) * t;
     }
-    const band = Math.exp(-Math.pow((y - 0.04) * 7.5, 2.0));
-    domeColors[i * 3] = r + 0.085 * band;
-    domeColors[i * 3 + 1] = g + 0.068 * band;
-    domeColors[i * 3 + 2] = b + 0.046 * band;
+    const band = Math.exp(-Math.pow((y - 0.05) * 6.5, 2.0));
+    domeColors[i * 3] = r + 0.195 * band;
+    domeColors[i * 3 + 1] = g + 0.155 * band;
+    domeColors[i * 3 + 2] = b + 0.105 * band;
   }
   domeGeo.setAttribute('color', new THREE.BufferAttribute(domeColors, 3));
   const domeMat = new THREE.MeshBasicMaterial({
@@ -225,59 +225,87 @@ export function bakeStudioEnvironment(renderer) {
   studioScene.add(new THREE.Mesh(domeGeo, domeMat));
   geometries.push(domeGeo);
 
-  // Studio Softbox Rig: Warm #FFF1DC overhead softbox, Cool #6C9AD8 rim strips, Champagne horizon strips
+  // Leica / Apple Hardware Keynote Broncolor Softbox Rig:
+  // Huge front-3/4 key + cool silver bounce + overhead octabox + warm champagne floor/horizon cards
+  // so EVERY +Z-facing metallic chamfer, 24k gold pad, silicon die & glass bevel catches liquid light!
   const panels = [
+    // 1. Overhead Warm Broncolor Octabox (Main Specular Crown)
     createSoftboxPanelMesh({
-      width: 24,
-      height: 15,
-      colorHex: 0xfff1dc,
-      intensity: 1.35,
-      pos: [-5.5, 20.0, 9.0],
+      width: 28,
+      height: 18,
+      colorHex: 0xfff3df,
+      intensity: 3.45,
+      pos: [-4.0, 20.5, 10.0],
       lookAt: [0, 0, 0],
       diffuserTex,
     }),
-    createSoftboxPanelMesh({
-      width: 18,
-      height: 11,
-      colorHex: 0xf3efe6,
-      intensity: 0.95,
-      pos: [11.5, 16.5, 8.0],
-      lookAt: [0, 0, 0],
-      diffuserTex,
-    }),
-    createSoftboxPanelMesh({
-      width: 26,
-      height: 4.4,
-      colorHex: 0x6c9ad8,
-      intensity: 1.15,
-      pos: [18.0, 6.5, -11.0],
-      lookAt: [0, 0, 0],
-      diffuserTex,
-    }),
-    createSoftboxPanelMesh({
-      width: 22,
-      height: 3.8,
-      colorHex: 0x6c9ad8,
-      intensity: 0.90,
-      pos: [-18.5, 5.5, -10.0],
-      lookAt: [0, 0, 0],
-      diffuserTex,
-    }),
+    // 2. Front-Left Hero 3/4 Key Softbox (Illuminates front-facing titanium, SIM pads & brass rings!)
     createSoftboxPanelMesh({
       width: 30,
-      height: 2.8,
-      colorHex: 0xd8b98a,
-      intensity: 0.98,
-      pos: [0.0, 1.8, -22.0],
+      height: 20,
+      colorHex: 0xfff0d8,
+      intensity: 3.25,
+      pos: [-13.5, 10.5, 20.5],
       lookAt: [0, 0, 0],
       diffuserTex,
     }),
+    // 3. Front-Right Cool Silver Sculpting Fill Card (Continuous metallic sheen gradient!)
     createSoftboxPanelMesh({
-      width: 24,
-      height: 2.4,
-      colorHex: 0xd8b98a,
-      intensity: 0.74,
-      pos: [0.0, -2.2, 21.0],
+      width: 26,
+      height: 17,
+      colorHex: 0xdce9fa,
+      intensity: 2.35,
+      pos: [15.5, 8.5, 18.5],
+      lookAt: [0, 0, 0],
+      diffuserTex,
+    }),
+    // 4. Direct Front-High Catchlight Strip (Micro-glint on flat vertical faces like SEED & Plinths)
+    createSoftboxPanelMesh({
+      width: 22,
+      height: 8.5,
+      colorHex: 0xf7efe1,
+      intensity: 2.15,
+      pos: [1.5, 4.5, 24.5],
+      lookAt: [0, 0, 0],
+      diffuserTex,
+    }),
+    // 5. Rear-Right Silicon-Cobalt Architectural Rim Strip
+    createSoftboxPanelMesh({
+      width: 28,
+      height: 6.2,
+      colorHex: 0x7ca8d6,
+      intensity: 2.55,
+      pos: [18.5, 6.5, -12.0],
+      lookAt: [0, 0, 0],
+      diffuserTex,
+    }),
+    // 6. Rear-Left Cool Ice-Cobalt Rim Strip
+    createSoftboxPanelMesh({
+      width: 26,
+      height: 5.8,
+      colorHex: 0x8eb8e8,
+      intensity: 2.05,
+      pos: [-18.5, 6.0, -11.0],
+      lookAt: [0, 0, 0],
+      diffuserTex,
+    }),
+    // 7. Rear Warm 24k Champagne Horizon Ribbon
+    createSoftboxPanelMesh({
+      width: 34,
+      height: 4.6,
+      colorHex: 0xe6c896,
+      intensity: 2.25,
+      pos: [0.0, 2.0, -22.0],
+      lookAt: [0, 0, 0],
+      diffuserTex,
+    }),
+    // 8. Front-Low Champagne Bounce Table Card (Lifts lower chamfers & ring undersides!)
+    createSoftboxPanelMesh({
+      width: 30,
+      height: 5.8,
+      colorHex: 0xdcb985,
+      intensity: 1.65,
+      pos: [0.0, -5.2, 19.5],
       lookAt: [0, 0, 0],
       diffuserTex,
     }),
@@ -382,143 +410,208 @@ function createProceduralMicroTextures() {
 export function createMuseumMaterials(envMap) {
   const { brushedTex, waferTex } = createProceduralMicroTextures();
 
-  const darkTitanium = new THREE.MeshStandardMaterial({
-    color: 0x1a202a,
-    metalness: 0.84,
-    roughness: 0.35,
+  const darkTitanium = new THREE.MeshPhysicalMaterial({
+    color: 0x2f3a4d,
+    metalness: 0.80,
+    roughness: 0.28,
+    clearcoat: 0.36,
+    clearcoatRoughness: 0.22,
     bumpMap: brushedTex,
-    bumpScale: 0.005,
+    bumpScale: 0.0055,
     envMap,
-    envMapIntensity: 0.92,
+    envMapIntensity: 1.38,
   });
 
-  const slateTitanium = new THREE.MeshStandardMaterial({
-    color: 0x2b3444,
+  const slateTitanium = new THREE.MeshPhysicalMaterial({
+    color: 0x4b5a72,
     metalness: 0.82,
-    roughness: 0.29,
-    bumpMap: brushedTex,
-    bumpScale: 0.004,
-    envMap,
-    envMapIntensity: 0.95,
-  });
-
-  const beadAluminum = new THREE.MeshStandardMaterial({
-    color: 0x8f9aa9,
-    metalness: 0.82,
-    roughness: 0.36,
-    bumpMap: brushedTex,
-    bumpScale: 0.007,
-    envMap,
-    envMapIntensity: 0.82,
-  });
-
-  const champagneGold = new THREE.MeshStandardMaterial({
-    color: 0xd8b98a,
-    metalness: 0.91,
-    roughness: 0.22,
-    bumpMap: brushedTex,
-    bumpScale: 0.0025,
-    envMap,
-    envMapIntensity: 0.96,
-  });
-
-  const brushedBrass = new THREE.MeshStandardMaterial({
-    color: 0xb99763,
-    metalness: 0.87,
-    roughness: 0.31,
+    roughness: 0.25,
+    clearcoat: 0.32,
+    clearcoatRoughness: 0.20,
     bumpMap: brushedTex,
     bumpScale: 0.0045,
     envMap,
-    envMapIntensity: 0.88,
+    envMapIntensity: 1.44,
+  });
+
+  const beadAluminum = new THREE.MeshStandardMaterial({
+    color: 0xb6c3d4,
+    metalness: 0.82,
+    roughness: 0.30,
+    bumpMap: brushedTex,
+    bumpScale: 0.0065,
+    envMap,
+    envMapIntensity: 1.24,
+  });
+
+  const champagneGold = new THREE.MeshPhysicalMaterial({
+    color: 0xebd0a2,
+    metalness: 0.88,
+    roughness: 0.21,
+    clearcoat: 0.42,
+    clearcoatRoughness: 0.14,
+    emissive: 0x261a0a,
+    emissiveIntensity: 0.24,
+    bumpMap: brushedTex,
+    bumpScale: 0.0028,
+    envMap,
+    envMapIntensity: 1.48,
+  });
+
+  const brushedBrass = new THREE.MeshPhysicalMaterial({
+    color: 0xd6b073,
+    metalness: 0.86,
+    roughness: 0.27,
+    clearcoat: 0.28,
+    clearcoatRoughness: 0.22,
+    emissive: 0x1e1407,
+    emissiveIntensity: 0.20,
+    bumpMap: brushedTex,
+    bumpScale: 0.0045,
+    envMap,
+    envMapIntensity: 1.38,
   });
 
   const copperGold = new THREE.MeshStandardMaterial({
-    color: 0xc9855a,
-    metalness: 0.89,
-    roughness: 0.25,
+    color: 0xde9668,
+    metalness: 0.88,
+    roughness: 0.24,
+    emissive: 0x211107,
+    emissiveIntensity: 0.18,
     envMap,
-    envMapIntensity: 0.90,
+    envMapIntensity: 1.36,
   });
 
   const obsidianCeramic = new THREE.MeshPhysicalMaterial({
-    color: 0x0c1017,
-    metalness: 0.22,
-    roughness: 0.18,
-    clearcoat: 0.72,
-    clearcoatRoughness: 0.15,
+    color: 0x182030,
+    metalness: 0.34,
+    roughness: 0.15,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.08,
     envMap,
-    envMapIntensity: 0.82,
+    envMapIntensity: 1.48,
   });
 
   const siliconWafer = new THREE.MeshPhysicalMaterial({
-    color: 0x162234,
-    metalness: 0.76,
-    roughness: 0.19,
-    iridescence: 0.92,
-    iridescenceIOR: 1.68,
-    iridescenceThicknessRange: [180, 520],
+    color: 0x223654,
+    metalness: 0.72,
+    roughness: 0.17,
+    iridescence: 1.0,
+    iridescenceIOR: 1.75,
+    iridescenceThicknessRange: [210, 560],
+    clearcoat: 0.92,
+    clearcoatRoughness: 0.09,
+    emissive: 0x0e1c33,
+    emissiveIntensity: 0.42,
     bumpMap: waferTex,
-    bumpScale: 0.008,
+    bumpScale: 0.011,
     envMap,
-    envMapIntensity: 0.95,
+    envMapIntensity: 1.56,
   });
 
   const smokedSapphire = new THREE.MeshPhysicalMaterial({
-    color: 0x1d2d44,
-    metalness: 0.06,
-    roughness: 0.10,
+    color: 0x2b4b78,
+    metalness: 0.08,
+    roughness: 0.07,
     transparent: true,
-    opacity: 0.44,
+    opacity: 0.56,
     ior: 1.77,
-    reflectivity: 0.86,
-    clearcoat: 0.95,
-    clearcoatRoughness: 0.08,
+    reflectivity: 0.95,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
+    emissive: 0x162c4d,
+    emissiveIntensity: 0.52,
     envMap,
-    envMapIntensity: 0.98,
+    envMapIntensity: 1.58,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
 
   const smokedBeryl = new THREE.MeshPhysicalMaterial({
-    color: 0x1d3838,
-    metalness: 0.06,
-    roughness: 0.10,
+    color: 0x285a58,
+    metalness: 0.08,
+    roughness: 0.07,
     transparent: true,
-    opacity: 0.42,
+    opacity: 0.54,
     ior: 1.76,
-    reflectivity: 0.85,
-    clearcoat: 0.95,
-    clearcoatRoughness: 0.08,
+    reflectivity: 0.94,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
+    emissive: 0x123634,
+    emissiveIntensity: 0.48,
     envMap,
-    envMapIntensity: 0.96,
+    envMapIntensity: 1.54,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
 
   const clearCrystal = new THREE.MeshPhysicalMaterial({
-    color: 0xd4e2f4,
-    metalness: 0.04,
-    roughness: 0.08,
+    color: 0xdce9fa,
+    metalness: 0.05,
+    roughness: 0.06,
     transparent: true,
-    opacity: 0.28,
+    opacity: 0.38,
     ior: 1.76,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.06,
+    clearcoatRoughness: 0.05,
+    emissive: 0x203552,
+    emissiveIntensity: 0.34,
     envMap,
-    envMapIntensity: 0.95,
+    envMapIntensity: 1.48,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
 
-  // Calibrated matte plinth metal so columns/bases never produce bloom hotspots
-  const plinthMetal = new THREE.MeshStandardMaterial({
-    color: 0x161b24,
-    metalness: 0.44,
-    roughness: 0.68,
+  const plinthGlass = new THREE.MeshPhysicalMaterial({
+    color: 0x1a3052,
+    metalness: 0.10,
+    roughness: 0.08,
+    transparent: true,
+    opacity: 0.46,
+    ior: 1.77,
+    reflectivity: 0.94,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.06,
+    emissive: 0x0a182e,
+    emissiveIntensity: 0.30,
+    envMap,
+    envMapIntensity: 1.45,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+
+  // Calibrated matte satin-anodized plinth metal (solid sculptural presence, zero glare)
+  const plinthMetal = new THREE.MeshPhysicalMaterial({
+    color: 0x242e3f,
+    metalness: 0.56,
+    roughness: 0.42,
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.32,
     bumpMap: brushedTex,
     bumpScale: 0.005,
     envMap,
-    envMapIntensity: 0.62,
+    envMapIntensity: 1.05,
+  });
+
+  // Calibrated precision micro-slit luminescence (kissing bloom knee ~0.92, never blown-out)
+  const luminousGoldStrip = new THREE.MeshStandardMaterial({
+    color: 0xf7efe0,
+    emissive: 0xe6c790,
+    emissiveIntensity: 0.94,
+    metalness: 0.35,
+    roughness: 0.18,
+    envMap,
+    envMapIntensity: 0.9,
+  });
+
+  const luminousCobaltStrip = new THREE.MeshStandardMaterial({
+    color: 0xdceeff,
+    emissive: 0x7ca8d6,
+    emissiveIntensity: 0.88,
+    metalness: 0.3,
+    roughness: 0.2,
+    envMap,
+    envMapIntensity: 0.9,
   });
 
   // Micro-jewel contact pin at tetherTarget (sits gently at bloom knee ~0.92)
@@ -542,29 +635,29 @@ export function createMuseumMaterials(envMap) {
   const originNodeIvory = new THREE.MeshStandardMaterial({
     color: 0xf3efe6,
     emissive: 0xd8b98a,
-    emissiveIntensity: 0.42,
+    emissiveIntensity: 0.48,
     metalness: 0.65,
-    roughness: 0.24,
+    roughness: 0.22,
     envMap,
-    envMapIntensity: 0.7,
+    envMapIntensity: 0.85,
   });
 
   const edgeChampagne = new THREE.LineBasicMaterial({
-    color: 0xd8b98a,
+    color: 0xe2c391,
     transparent: true,
-    opacity: 0.32,
+    opacity: 0.24,
   });
 
   const edgeCobalt = new THREE.LineBasicMaterial({
-    color: 0x7ca8d6,
+    color: 0x86b2e0,
     transparent: true,
-    opacity: 0.26,
+    opacity: 0.22,
   });
 
   const edgeIvoryFaint = new THREE.LineBasicMaterial({
-    color: 0xf3efe6,
+    color: 0xe6dccb,
     transparent: true,
-    opacity: 0.18,
+    opacity: 0.14,
   });
 
   return {
@@ -581,7 +674,10 @@ export function createMuseumMaterials(envMap) {
     smokedSapphire,
     smokedBeryl,
     clearCrystal,
+    plinthGlass,
     plinthMetal,
+    luminousGoldStrip,
+    luminousCobaltStrip,
     contactPinGold,
     contactPinHalo,
     originNodeIvory,
@@ -688,11 +784,11 @@ export function createSlideShardMaterial(sharedUniforms) {
           snoise(seed3 + vec3(31.7, 23.4, 11.2))
         ) * (0.95 * drift);
 
-        // Tight 1.15m lens safety clearance around [-0.6, 0.5] so shards rush past all 4 sides of lens
-        vec2 flyAxis = aCentroid - vec2(-0.6, 0.5);
+        // Sculpted 1.95m cinema aperture tunnel around [-0.55, 0.45] framing the Identity Core ahead
+        vec2 flyAxis = aCentroid - vec2(-0.55, 0.45);
         float axisDist = length(flyAxis);
         vec2 axisDir = axisDist > 1e-4 ? flyAxis / axisDist : vec2(1.0, 0.0);
-        float tunnelPush = exp(-axisDist * 0.95) * smoothstep(0.08, 0.55, b) * 1.35;
+        float tunnelPush = exp(-axisDist * 0.62) * smoothstep(0.06, 0.52, b) * 2.15;
 
         vec3 shardCenter = vec3(aCentroid, 0.0)
           + aVelocity * (impulse * 0.65 + drift * 0.35)
@@ -754,43 +850,47 @@ export function createSlideShardMaterial(sharedUniforms) {
 
         vec3 col;
         if (isBevel) {
-          // Fractured porcelain-silicon laminated bevel edge
-          vec3 darkCore = vec3(0.06, 0.075, 0.105);
-          vec3 goldSeam = vec3(1.04, 0.80, 0.50);
-          col = mix(darkCore, goldSeam, 0.38 + 0.62 * vCrackHeat);
+          // Fractured porcelain-silicon laminated bevel edge catching molten champagne light
+          vec3 darkCore = vec3(0.05, 0.065, 0.095);
+          vec3 goldSeam = vec3(1.18, 0.88, 0.52);
+          col = mix(darkCore, goldSeam, 0.46 + 0.54 * vCrackHeat);
         } else if (isFrontPaper) {
-          // Warm #F7F6F2 matte archival porcelain paper front (calibrated < 0.78 linear -> zero bloom blob!)
-          vec3 porcelain = vec3(0.76, 0.745, 0.715);
-          // Subtle printed editorial deck rules & typographic grey bars so shards echo Slide 1
+          // Warm #F7F6F2 matte archival porcelain paper front with rich dramatic studio chiaroscuro
+          vec3 porcelain = vec3(0.74, 0.72, 0.68);
           float headerRule = smoothstep(0.004, 0.0, abs(vSlideUv.y - 0.84)) * step(0.08, vSlideUv.x) * step(vSlideUv.x, 0.92);
           float titleBand = step(0.66, vSlideUv.y) * step(vSlideUv.y, 0.75) * step(0.09, vSlideUv.x) * step(vSlideUv.x, 0.52);
           float bulletMask = step(0.28, vSlideUv.y) * step(vSlideUv.y, 0.56) * step(0.11, vSlideUv.x) * step(vSlideUv.x, 0.78)
                            * smoothstep(0.32, 0.42, sin(vSlideUv.y * 88.0));
-          float ink = clamp(headerRule * 0.35 + titleBand * 0.42 + bulletMask * 0.22, 0.0, 0.55);
-          vec3 inkedPaper = mix(porcelain, vec3(0.16, 0.17, 0.20), ink);
+          float ink = clamp(headerRule * 0.38 + titleBand * 0.46 + bulletMask * 0.26, 0.0, 0.60);
+          vec3 inkedPaper = mix(porcelain, vec3(0.12, 0.14, 0.18), ink);
 
-          float studioShade = mix(0.92, 0.46 + 0.48 * diffKey + 0.12 * diffRim, smoothstep(0.0, 0.16, uBreak));
-          col = inkedPaper * studioShade + vec3(0.85, 0.76, 0.62) * fresnel * 0.14;
+          float studioShade = mix(0.92, 0.24 + 0.64 * diffKey + 0.20 * diffRim, smoothstep(0.0, 0.18, uBreak));
+          col = inkedPaper * studioShade + vec3(0.90, 0.76, 0.56) * fresnel * 0.24;
         } else {
-          // Dark iridescent photolithography silicon wafer back
+          // Dark iridescent photolithography silicon wafer back gleaming cobalt & 24k gold
           float gridA = smoothstep(0.45, 0.495, abs(fract(vSlideUv.x * 52.0) - 0.5));
           float gridB = smoothstep(0.45, 0.495, abs(fract(vSlideUv.y * 34.0) - 0.5));
           float subTrace = smoothstep(0.47, 0.50, abs(fract((vSlideUv.x + vSlideUv.y) * 110.0) - 0.5));
-          vec3 waferBase = vec3(0.026, 0.034, 0.050) * (0.55 + 0.75 * diffKey);
+          vec3 waferBase = vec3(0.032, 0.044, 0.068) * (0.48 + 0.88 * diffKey);
           vec3 irid = thinFilmSilicon(ndotv, vSeed.x * 6.28 + vSlideUv.x * 3.1);
           vec3 H = safeNormalize(keyDir + V);
-          float spec = pow(max(dot(N, H), 0.0), 64.0) * 0.52;
+          float spec = pow(max(dot(N, H), 0.0), 54.0) * 0.72;
           col = waferBase
-              + irid * (gridA * 0.20 + gridB * 0.20 + subTrace * 0.10 + fresnel * 0.44)
+              + irid * (gridA * 0.26 + gridB * 0.26 + subTrace * 0.14 + fresnel * 0.62)
               + irid * spec;
         }
 
         // Champagne-tungsten incandescent crack seams along shard fracture edges
-        vec3 tungstenGlow = mix(vec3(0.85, 0.68, 0.44), vec3(1.16, 0.88, 0.54), vCrackHeat);
-        float seamMask = vEdgeFactor * (0.26 + 0.74 * vCrackHeat);
-        col = mix(col, tungstenGlow, clamp(seamMask * 0.85, 0.0, 0.92));
+        vec3 tungstenGlow = mix(vec3(0.88, 0.70, 0.44), vec3(1.22, 0.92, 0.54), vCrackHeat);
+        float seamMask = vEdgeFactor * (0.30 + 0.70 * vCrackHeat);
+        col = mix(col, tungstenGlow, clamp(seamMask * 0.88, 0.0, 0.94));
 
-        col = softShoulderHDR(col, 0.78, 1.65);
+        // Depth-layered optical separation so near foreground shards frame a dark cinematic portal
+        float camDist = length(vWorldPos - cameraPosition);
+        float nearCalm = smoothstep(1.2, 4.4, camDist);
+        col *= mix(0.62, 1.0, nearCalm);
+
+        col = softShoulderHDR(col, 0.80, 1.6);
         col = applyExp2Fog(col, vWorldPos, cameraPosition, uFogColor, uFogDensity);
 
         gl_FragColor = vec4(col, uFade);
@@ -854,40 +954,50 @@ export function createHorizonFloorMaterial(sharedUniforms, poolDataArray) {
         float mask = fadeX * fadeZNear * fadeZFar;
         if (mask <= 0.002) discard;
 
-        // Subtle anisotropic brushed-graphite floor grain
-        float grain = snoise(vec3(x * 8.5, z * 0.45, 0.0)) * 0.5 + 0.5;
-        vec3 baseCol = mix(vec3(0.0055, 0.0068, 0.0095), vec3(0.011, 0.013, 0.018), grain);
+        // Wet-honed dark obsidian-basalt floor grain + subtle Fresnel grazing gallery sheen
+        float grain = snoise(vec3(x * 7.5, z * 0.55, 0.0)) * 0.5 + 0.5;
+        vec3 baseCol = mix(vec3(0.0042, 0.0052, 0.0074), vec3(0.0085, 0.0102, 0.0140), grain);
 
-        // fwidth() anti-aliased architectural surveyor hairlines (whisper-quiet, NEVER neon!)
-        float zMajor = hairlineGrid(z, 10.0, 1.25);
-        float zMinor = hairlineGrid(z, 2.5, 0.95) * (1.0 - smoothstep(3.5, 9.5, abs(x)));
-        float xAxis = hairlineGrid(x, 4.0, 1.05) * (1.0 - smoothstep(5.0, 14.0, abs(x)));
-        float centerTick = (1.0 - smoothstep(0.0, max(fwidth(x), 1e-4) * 1.3, abs(x)))
-                         * step(0.65, fract(z * 0.5));
+        vec3 V = safeNormalize(cameraPosition - vWorldPos);
+        float grazing = pow(1.0 - max(V.y, 0.0), 4.0);
+        float aisleSheen = exp(-x * x * 0.022) * grazing;
+        baseCol += vec3(0.022, 0.024, 0.030) * aisleSheen;
 
-        vec3 ruleChampagne = vec3(0.18, 0.155, 0.12);
-        vec3 ruleSlate = vec3(0.075, 0.095, 0.125);
-        baseCol += ruleSlate * (zMinor * 0.22 + xAxis * 0.24);
-        baseCol += ruleChampagne * (zMajor * 0.34 + centerTick * 0.32);
+        // fwidth() anti-aliased architectural surveyor hairlines + continuous longitudinal meridian
+        float zMajor = hairlineGrid(z, 10.0, 1.15);
+        float zMinor = hairlineGrid(z, 2.5, 0.85) * (1.0 - smoothstep(3.2, 8.8, abs(x)));
+        float xAxis = hairlineGrid(x, 4.0, 0.95) * (1.0 - smoothstep(4.8, 13.5, abs(x)));
+        float fwX = max(fwidth(x), 1e-4);
+        float centerLine = (1.0 - smoothstep(0.0, fwX * 1.15, abs(x))) * 0.35;
+        float centerTick = (1.0 - smoothstep(0.0, fwX * 1.35, abs(x)))
+                         * step(0.72, fract(z * 0.5));
 
-        // Soft studio light pools & grounded occlusion beneath each floating sculpture
+        vec3 ruleChampagne = vec3(0.22, 0.18, 0.125);
+        vec3 ruleSlate = vec3(0.068, 0.088, 0.120);
+        baseCol += ruleSlate * (zMinor * 0.20 + xAxis * 0.22);
+        baseCol += ruleChampagne * (zMajor * 0.34 + centerLine * 0.36 + centerTick * 0.38);
+
+        // Sculpted Broncolor spotlight pools & crisp contact occlusion directly beneath each sculpture
         vec3 poolLight = vec3(0.0);
         for (int i = 0; i < 16; i++) {
           vec4 p = uPools[i];
           vec2 d = vec2(x - p.x, z - p.y);
           float r2 = dot(d, d) / max(p.z * p.z, 0.25);
-          float softPool = exp(-r2 * 1.35);
-          // Subtle inner contact shadow directly beneath the sculpture core
-          float contactOcc = 1.0 - 0.42 * exp(-r2 * 8.5);
-          vec3 tint = mix(vec3(0.052, 0.068, 0.095), vec3(0.088, 0.074, 0.052), p.w);
-          poolLight += tint * softPool * contactOcc;
+          // Tighter, sculpted specular floor reflection + delicate outer falloff (zero milky grey blob!)
+          float corePool = exp(-r2 * 2.65);
+          float haloPool = exp(-r2 * 0.95) * 0.28;
+          float contactOcc = 1.0 - 0.52 * exp(-r2 * 10.5);
+          // Subtle honed-stone specular ring catching the sculpture's warm/cool rim
+          float ringCaustic = exp(-pow(sqrt(max(r2, 0.0)) - 0.52, 2.0) * 14.0) * 0.32;
+          vec3 tint = mix(vec3(0.044, 0.064, 0.098), vec3(0.095, 0.074, 0.044), p.w);
+          poolLight += tint * ((corePool * 0.62 + haloPool + ringCaustic) * contactOcc);
         }
-        baseCol += poolLight;
+        baseCol += poolLight * (0.75 + 0.45 * grazing);
 
-        baseCol = softShoulderHDR(baseCol, 0.45, 2.5);
+        baseCol = softShoulderHDR(baseCol, 0.42, 2.4);
         baseCol = applyExp2Fog(baseCol, vWorldPos, cameraPosition, uFogColor, uFogDensity);
 
-        gl_FragColor = vec4(baseCol, mask * 0.94);
+        gl_FragColor = vec4(baseCol, mask * 0.95);
       }
     `,
   });
@@ -919,21 +1029,20 @@ export function createFerroTitaniumMaterial(sharedUniforms) {
       varying float vMagPull;
 
       float ferroDisplacement(vec3 dir, vec3 worldCenter, out float magOut) {
-        // Calm, liquid-metal spherical harmonic standing modes
-        float t = uTime * 0.48;
-        float h1 = snoise(dir * 2.35 + vec3(t * 0.55, -t * 0.38, t * 0.30));
-        float h2 = snoise(dir * 5.10 - vec3(t * 0.42, t * 0.50, -t * 0.35));
-        float harmonic = sin(dir.x * 6.0 + t) * cos(dir.y * 6.0 - t * 0.8) * sin(dir.z * 6.0 + t * 0.6);
+        // Silky, strictly convex-safe Anish-Kapoor liquid-titanium standing waves (zero crater/eyeball!)
+        float t = uTime * 0.34;
+        float h1 = snoise(dir * 1.18 + vec3(t * 0.42, -t * 0.28, t * 0.22));
+        float flowWave = sin(dir.x * 2.6 + dir.y * 3.1 - t * 0.85) * 0.024
+                       + cos(dir.y * 2.4 - dir.z * 2.2 + t * 0.65) * 0.016;
+        float disp = h1 * 0.036 + flowWave;
 
-        float disp = h1 * 0.068 + h2 * 0.022 + harmonic * 0.018;
-
-        // Tactile magnetic cursor ripple (Rosensweig crown dimples)
-        vec3 surfWorld = worldCenter + dir * 1.38;
+        // Tactile magnetic cursor ripple (silky Rosensweig crown dimples)
+        vec3 surfWorld = worldCenter + dir * 1.44;
         vec3 rayClosest;
         float dRay = rayDistance(surfWorld, uMouseRayOrigin, uMouseRayDir, rayClosest);
         float magMask = smoothstep(2.65, 0.22, dRay);
-        float crown = cos(dRay * 9.5 - uTime * 4.2) * 0.5 + 0.5;
-        float spike = pow(crown, 2.2) * magMask * 0.115;
+        float crown = cos(dRay * 8.5 - uTime * 3.8) * 0.5 + 0.5;
+        float spike = pow(crown, 2.0) * magMask * 0.085;
         magOut = magMask;
 
         return disp + spike;
@@ -987,23 +1096,23 @@ export function createFerroTitaniumMaterial(sharedUniforms) {
       varying float vRipple;
       varying float vMagPull;
 
-      // Analytic Broncolor 3-panel studio environment reflection (silky & strictly unclipped)
+      // Analytic Broncolor sweeping studio cyclorama strips (velvety obsidian center + architectural rim sweeps)
       vec3 sampleAnalyticStudio(vec3 R) {
-        // Overhead warm #FFF1DC softbox
-        vec3 keyBoxDir = safeNormalize(vec3(-0.32, 0.82, 0.48));
-        float keySoft = smoothstep(0.42, 0.94, dot(R, keyBoxDir));
+        // Long diagonal warm #FFF2DC overhead-left Broncolor softbox blade
+        float diagCoord = R.x * 0.55 - R.y * 0.83;
+        float keyBlade = exp(-pow((diagCoord + 0.58) * 3.8, 2.0)) * smoothstep(-0.35, 0.55, R.y);
 
-        // Cool #7CA8D6 silicon-cobalt architectural rim strip
-        vec3 rimStripDir = safeNormalize(vec3(0.74, 0.28, -0.60));
-        float rimSoft = smoothstep(0.48, 0.95, dot(R, rimStripDir));
+        // Cool #7CA8D6 silicon-cobalt architectural rim strip on right-rear flank
+        vec3 rimStripDir = safeNormalize(vec3(0.80, 0.22, -0.56));
+        float rimSoft = smoothstep(0.24, 0.96, dot(R, rimStripDir));
 
-        // Warm #D8B98A champagne horizon band
-        float horizonBand = exp(-pow((R.y - 0.06) * 5.2, 2.0)) * (0.45 + 0.55 * max(0.0, -R.z));
+        // Warm 24k champagne studio cyclorama horizon sweep
+        float horizonBand = exp(-pow((R.y + 0.08) * 5.2, 2.0)) * (0.45 + 0.55 * smoothstep(-0.6, 0.6, -R.x));
 
-        vec3 base = mix(vec3(0.014, 0.017, 0.024), vec3(0.055, 0.062, 0.078), clamp(R.y * 0.5 + 0.5, 0.0, 1.0));
-        base += vec3(0.58, 0.54, 0.48) * pow(keySoft, 1.6);
-        base += vec3(0.28, 0.42, 0.62) * pow(rimSoft, 1.8);
-        base += vec3(0.38, 0.30, 0.19) * horizonBand;
+        vec3 base = mix(vec3(0.012, 0.015, 0.023), vec3(0.052, 0.062, 0.084), clamp(R.y * 0.5 + 0.5, 0.0, 1.0));
+        base += vec3(0.62, 0.56, 0.48) * keyBlade * 0.92;
+        base += vec3(0.30, 0.48, 0.76) * pow(rimSoft, 1.85);
+        base += vec3(0.46, 0.35, 0.20) * horizonBand * 0.76;
         return base;
       }
 
@@ -1013,30 +1122,32 @@ export function createFerroTitaniumMaterial(sharedUniforms) {
         vec3 R = reflect(-V, N);
         float ndotv = clamp(dot(N, V), 0.0, 1.0);
 
-        // Dark liquid ferro-titanium base + subtle thin-film silicon iridescence
+        // Deep obsidian liquid ferro-titanium base + refined thin-film silicon iridescence
         vec3 studioRefl = sampleAnalyticStudio(R);
-        vec3 irid = thinFilmSilicon(ndotv, vRipple * 14.0 + vLocalDir.y * 2.2);
+        vec3 irid = thinFilmSilicon(ndotv, vRipple * 9.5 + vLocalDir.y * 1.8);
 
-        // Faint sub-surface silicon wafer reticle visible in trough valleys
-        float latGrid = smoothstep(0.47, 0.50, abs(fract(vLocalDir.y * 18.0) - 0.5));
-        float lonGrid = smoothstep(0.47, 0.50, abs(fract(atan(vLocalDir.z, vLocalDir.x) * 5.729) - 0.5));
-        float waferEtch = (latGrid + lonGrid) * 0.065 * (1.0 - ndotv);
+        // Whisper-fine sub-surface silicon wafer reticle visible near grazing edges
+        float latGrid = smoothstep(0.475, 0.50, abs(fract(vLocalDir.y * 16.0) - 0.5));
+        float lonGrid = smoothstep(0.475, 0.50, abs(fract(atan(vLocalDir.z, vLocalDir.x) * 5.729) - 0.5));
+        float waferEtch = (latGrid + lonGrid) * 0.075 * pow(1.0 - ndotv, 1.4);
 
-        float fresnel = 0.18 + 0.72 * pow(1.0 - ndotv, 4.2);
-        vec3 metalTint = mix(vec3(0.56, 0.60, 0.68), irid, 0.42 + 0.25 * vMagPull);
+        float fresnel = 0.14 + 0.82 * pow(1.0 - ndotv, 3.6);
+        vec3 metalTint = mix(vec3(0.62, 0.66, 0.75), irid, 0.46 + 0.25 * vMagPull);
 
-        // Tight studio key pinpoint highlight
-        vec3 keyL = safeNormalize(vec3(-0.32, 0.82, 0.48));
+        // Razor-clean Broncolor studio key highlight + cool edge rim
+        vec3 keyL = safeNormalize(vec3(-0.42, 0.76, 0.50));
         vec3 H = safeNormalize(keyL + V);
-        float specPin = pow(max(dot(N, H), 0.0), 88.0) * 0.48;
+        float specPin = pow(max(dot(N, H), 0.0), 72.0) * 0.62;
+        float rimGlow = pow(1.0 - ndotv, 4.2) * (0.35 + 0.65 * max(dot(N, safeNormalize(vec3(0.7, 0.3, -0.4))), 0.0));
 
-        vec3 col = vec3(0.018, 0.022, 0.030) * (0.4 + 0.6 * max(dot(N, keyL), 0.0))
-                 + studioRefl * metalTint * (0.52 + 0.68 * fresnel)
-                 + vec3(0.95, 0.92, 0.86) * specPin
-                 + vec3(0.85, 0.72, 0.52) * (waferEtch + vMagPull * 0.14 * pow(1.0 - ndotv, 2.5));
+        vec3 col = vec3(0.014, 0.018, 0.028) * (0.45 + 0.55 * max(dot(N, keyL), 0.0))
+                 + studioRefl * metalTint * (0.44 + 0.78 * fresnel)
+                 + vec3(0.98, 0.94, 0.86) * specPin
+                 + mix(vec3(0.45, 0.68, 0.94), vec3(0.92, 0.76, 0.52), smoothstep(-0.3, 0.4, N.y)) * rimGlow * 0.52
+                 + vec3(0.88, 0.74, 0.52) * (waferEtch + vMagPull * 0.18 * pow(1.0 - ndotv, 2.2));
 
         // Strict soft-shoulder HDR clamp (guarantees zero whiteout glare under Bloom 0.86!)
-        col = softShoulderHDR(col, 0.62, 2.35);
+        col = softShoulderHDR(col, 0.70, 2.15);
         col = applyExp2Fog(col, vWorldPos, cameraPosition, uFogColor, uFogDensity);
 
         gl_FragColor = vec4(col, 1.0);
@@ -1138,36 +1249,42 @@ export function createWaveTopographyMaterial(sharedUniforms) {
         vec3 N = safeNormalize(vWorldNormal);
         if (!gl_FrontFacing) N = -N;
         vec3 V = safeNormalize(cameraPosition - vWorldPos);
-        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.6);
+        vec3 keyL = safeNormalize(vec3(-0.35, 0.82, 0.46));
+        vec3 rimL = safeNormalize(vec3(0.65, 0.35, -0.65));
+        vec3 H = safeNormalize(keyL + V);
+        float ndl = max(dot(N, keyL), 0.0);
+        float spec = pow(max(dot(N, H), 0.0), 42.0);
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.8);
 
-        // Anti-aliased iso-phase topographic silk contours + carrier lattice
-        float phaseScaled = vElevation * 16.0;
+        // Silky anti-aliased iso-phase topographic silk contours + subtle carrier weave
+        float phaseScaled = vElevation * 13.5;
         float fwP = max(fwidth(phaseScaled), 1e-4);
-        float contour = 1.0 - smoothstep(0.0, fwP * 1.35, abs(fract(phaseScaled) - 0.5));
+        float contour = 1.0 - smoothstep(0.0, fwP * 1.45, abs(fract(phaseScaled) - 0.5));
 
-        vec2 gridScaled = vUv * vec2(44.0, 32.0);
+        vec2 gridScaled = vUv * vec2(38.0, 28.0);
         vec2 fwG = max(fwidth(gridScaled), vec2(1e-4));
         vec2 gDist = abs(fract(gridScaled - 0.5) - 0.5);
         float fineMesh = 1.0 - min(
-          smoothstep(0.0, fwG.x * 1.1, gDist.x),
-          smoothstep(0.0, fwG.y * 1.1, gDist.y)
+          smoothstep(0.0, fwG.x * 1.15, gDist.x),
+          smoothstep(0.0, fwG.y * 1.15, gDist.y)
         );
 
-        vec3 silkDark = vec3(0.025, 0.035, 0.052);
-        vec3 champagne = vec3(0.847, 0.725, 0.541);
-        vec3 cobalt = vec3(0.486, 0.659, 0.839);
+        vec3 silkObsidian = vec3(0.036, 0.052, 0.082);
+        vec3 champagne = vec3(0.92, 0.76, 0.52);
+        vec3 cobalt = vec3(0.38, 0.60, 0.88);
 
-        float crest = clamp(vElevation * 3.2 + 0.5, 0.0, 1.0);
-        vec3 accent = mix(cobalt, champagne, crest);
+        float crest = clamp(vElevation * 3.0 + 0.48, 0.0, 1.0);
+        vec3 accent = mix(cobalt, champagne, smoothstep(0.18, 0.84, crest));
 
-        vec3 col = silkDark
-                 + accent * (fineMesh * 0.24 + contour * 0.58 + fresnel * 0.36);
+        vec3 col = silkObsidian * (0.45 + 0.85 * ndl)
+                 + accent * (0.14 * ndl + fineMesh * 0.16 + contour * 0.44 + fresnel * 0.42 + max(dot(N, rimL), 0.0) * 0.18)
+                 + mix(champagne, vec3(0.98, 0.94, 0.86), 0.4) * spec * 0.68;
 
-        col = softShoulderHDR(col, 0.72, 2.0);
+        col = softShoulderHDR(col, 0.78, 1.9);
         col = applyExp2Fog(col, vWorldPos, cameraPosition, uFogColor, uFogDensity);
 
-        float alpha = borderFade * (0.42 + 0.44 * contour + 0.22 * fresnel);
-        gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.92));
+        float alpha = borderFade * (0.58 + 0.30 * contour + 0.22 * fresnel + 0.12 * spec);
+        gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.94));
       }
     `,
   });
@@ -1276,19 +1393,20 @@ export function createLaminarRibbonMaterial(sharedUniforms, tintHex = 0x9bb8e8, 
         // Fine longitudinal silk threads
         float threads = 0.82 + 0.18 * sin(vUv.y * 90.0);
 
-        vec3 champagne = vec3(0.88, 0.75, 0.55);
-        vec3 baseMetal = mix(uTint * 0.42, champagne * 0.48, 1.0 - vSpikeFactor);
+        vec3 champagne = vec3(0.95, 0.79, 0.53);
+        vec3 cobaltHot = vec3(0.40, 0.66, 0.95);
+        vec3 baseMetal = mix(champagne * 0.58, mix(uTint, cobaltHot, 0.55) * 0.54, vSpikeFactor);
 
-        vec3 col = baseMetal * threads * (0.45 + 0.55 * max(dot(N, keyL), 0.0))
-                 + mix(uTint, champagne, 0.55) * (satinSpec + fresnel * 0.35)
-                 + champagne * frameTick * (0.42 * (1.0 - 0.45 * vSpikeFactor));
+        vec3 col = baseMetal * threads * (0.42 + 0.68 * max(dot(N, keyL), 0.0))
+                 + mix(champagne, cobaltHot, vSpikeFactor * 0.75) * (satinSpec * 1.35 + fresnel * 0.48)
+                 + vec3(1.0, 0.89, 0.66) * frameTick * (0.64 * (1.0 - 0.55 * vSpikeFactor));
 
-        col = softShoulderHDR(col, 0.74, 1.9);
+        col = softShoulderHDR(col, 0.84, 1.75);
         col = applyExp2Fog(col, vWorldPos, cameraPosition, uFogColor, uFogDensity);
 
-        float rimLine = smoothstep(0.36, 0.48, abs(vUv.y - 0.5));
-        float alpha = mask * (0.58 + 0.28 * rimLine + 0.14 * frameTick);
-        gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.94));
+        float rimLine = smoothstep(0.35, 0.48, abs(vUv.y - 0.5));
+        float alpha = mask * (0.68 + 0.26 * rimLine + 0.16 * frameTick);
+        gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.96));
       }
     `,
   });
@@ -1313,6 +1431,7 @@ export function createTetherHairlineMaterial(sharedUniforms) {
       attribute float aOriginFade;
       attribute float aPhase;
       attribute float aMinProgress;
+      attribute float aMaxProgress;
       attribute vec3 aTint;
 
       uniform float uProgress;
@@ -1321,6 +1440,7 @@ export function createTetherHairlineMaterial(sharedUniforms) {
       varying float vOriginFade;
       varying float vPhase;
       varying float vMinProgress;
+      varying float vMaxProgress;
       varying vec3 vTint;
       varying vec3 vWorldPos;
 
@@ -1329,6 +1449,7 @@ export function createTetherHairlineMaterial(sharedUniforms) {
         vOriginFade = aOriginFade;
         vPhase = aPhase;
         vMinProgress = aMinProgress;
+        vMaxProgress = aMaxProgress;
         vTint = aTint;
         vec3 pos = position;
         if (aMinProgress > 0.0) {
@@ -1353,19 +1474,24 @@ export function createTetherHairlineMaterial(sharedUniforms) {
       varying float vOriginFade;
       varying float vPhase;
       varying float vMinProgress;
+      varying float vMaxProgress;
       varying vec3 vTint;
       varying vec3 vWorldPos;
 
       void main() {
-        // Gate tethers that have a minimum narrative progress (e.g. Act 01 milestone risers)
+        // Gate tethers that have a minimum or maximum narrative progress (e.g. Act 01 lockstep dissolve!)
         float progGate = vMinProgress > 0.0
           ? smoothstep(vMinProgress, vMinProgress + 0.016, uProgress)
           : 1.0;
+        if (vMaxProgress < 1.5) {
+          progGate *= 1.0 - smoothstep(vMaxProgress - 0.012, vMaxProgress, uProgress);
+        }
         if (progGate <= 0.002) discard;
 
-        // Distance far-cull so downstream tethers (>33m ahead) never ghost behind foreground headlines
+        // Distance near- & far-cull so neither downstream (>33m) nor passed (<5m) tethers photobomb
         float camDist = length(vWorldPos - cameraPosition);
-        float distMask = 1.0 - smoothstep(25.0, 33.5, camDist);
+        float nearMask = smoothstep(4.2, 8.2, camDist) * smoothstep(2.0, 5.5, cameraPosition.z - vWorldPos.z);
+        float distMask = nearMask * (1.0 - smoothstep(25.0, 34.0, camDist));
         if (distMask <= 0.002) discard;
 
         // If aOriginFade > 0 (for pos -> pin callout tethers), gently feather near origin
@@ -1452,18 +1578,113 @@ export function createOpticalWaveguideMaterial(sharedUniforms) {
         float detCoord = fract(vU * 8.0 - uTime * 0.85);
         float detPulse = exp(-pow((detCoord - 0.5) * 7.5, 2.0));
 
-        float energy = mix(0.25 + 0.65 * irr, 0.28 + 0.78 * detPulse, downstream);
-        vec3 col = mix(vec3(0.48, 0.66, 0.86), vColor, 0.35 + 0.65 * downstream) * energy;
+        float energy = mix(0.32 + 0.78 * irr, 0.38 + 0.92 * detPulse, downstream);
+        vec3 col = mix(vec3(0.45, 0.68, 0.94), vColor, 0.35 + 0.65 * downstream) * energy;
 
-        // Subtle bright flash right at the x = 0 precision collimation gate
-        float gatePin = exp(-pow((vU - 0.5) * 26.0, 2.0));
-        col += vec3(0.96, 0.86, 0.68) * gatePin * 0.45;
+        // Luminous precision flash right at the x = 0 collimation gate
+        float gatePin = exp(-pow((vU - 0.5) * 22.0, 2.0));
+        col += vec3(1.05, 0.90, 0.68) * gatePin * 0.65;
 
-        col = softShoulderHDR(col, 0.88, 1.7);
+        col = softShoulderHDR(col, 0.96, 1.65);
         col = applyExp2Fog(col, vWorldPos, cameraPosition, uFogColor, uFogDensity);
 
         float endFade = smoothstep(0.0, 0.06, vU) * smoothstep(1.0, 0.94, vU);
-        gl_FragColor = vec4(col, endFade * clamp(0.28 + energy * 0.65, 0.0, 0.95));
+        gl_FragColor = vec4(col, endFade * clamp(0.38 + energy * 0.65, 0.0, 0.98));
+      }
+    `,
+  });
+}
+
+/* ============================================================================
+ * 10. ACT 04.1 (SEED) — FAB-GRADE EUV PHOTOLITHOGRAPHY SILICON WAFER SHADER
+ * ========================================================================== */
+export function createFabSiliconWaferMaterial(sharedUniforms) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: sharedUniforms.uTime,
+      uFogColor: sharedUniforms.uFogColor,
+      uFogDensity: sharedUniforms.uFogDensity,
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vLocalPos;
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
+      void main() {
+        vLocalPos = position;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        vWorldNormal = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      ${GLSL_STUDIO_COMMON}
+
+      uniform float uTime;
+      uniform vec3 uFogColor;
+      uniform float uFogDensity;
+
+      varying vec3 vLocalPos;
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
+
+      float aaLine(float coord, float widthPx) {
+        float fw = max(fwidth(coord), 1e-4);
+        float d = abs(fract(coord - 0.5) - 0.5);
+        return 1.0 - smoothstep(0.0, fw * widthPx, d);
+      }
+
+      void main() {
+        vec3 N = safeNormalize(vWorldNormal);
+        vec3 V = safeNormalize(cameraPosition - vWorldPos);
+        float ndotv = clamp(dot(N, V), 0.0, 1.0);
+        float fresnel = pow(1.0 - ndotv, 2.8);
+
+        // Wafer planar coordinates across [-1.5..1.5, -1.0..1.0]
+        vec2 p = vLocalPos.xy;
+        float isFrontFace = smoothstep(0.45, 0.85, abs(vWorldNormal.z));
+
+        // Multi-scale EUV photolithography die streets + sub-micron logic cell array
+        float dieX = aaLine(p.x * 4.0, 1.15);
+        float dieY = aaLine(p.y * 4.0, 1.15);
+        float dieGrid = max(dieX, dieY);
+
+        float cellX = aaLine(p.x * 20.0, 0.95);
+        float cellY = aaLine(p.y * 20.0, 0.95);
+        float subGrid = max(cellX, cellY);
+
+        // Alternating EUV diffraction-grating optical micro-patches per silicon die
+        vec2 dieId = floor(p * 4.0);
+        float patchHash = fract(sin(dot(dieId, vec2(127.1, 311.7))) * 43758.5453);
+        float traceBus = aaLine((p.x + p.y) * 14.0, 0.85) * step(0.42, patchHash);
+
+        // Sweeping Broncolor studio softbox diagonal catchlight across the flat wafer mirror!
+        vec3 keyL = safeNormalize(vec3(-0.38, 0.62, 0.68));
+        vec3 H = safeNormalize(keyL + V);
+        float diagSweep = exp(-pow((p.x * 0.58 - p.y * 0.72 + 0.12 - sin(uTime * 0.35) * 0.14) * 1.45, 2.0));
+        float secondarySweep = exp(-pow((p.x * 0.58 - p.y * 0.72 - 0.82) * 2.1, 2.0));
+        float specMirror = pow(max(dot(N, H), 0.0), 42.0);
+
+        // Thin-film silicon oxide optical diffraction iridescence (cobalt <-> teal <-> 24k champagne)
+        float phase = (p.x * 1.45 - p.y * 1.15) + patchHash * 1.6 + ndotv * 2.4;
+        vec3 irid = thinFilmSilicon(ndotv * 0.65 + 0.15, phase);
+
+        // Deep polished monocrystalline 3nm silicon base (rich dark cobalt-obsidian mirror so 24k gold pads POP!)
+        vec3 siBase = vec3(0.015, 0.026, 0.052) * (0.55 + 0.65 * max(dot(N, keyL), 0.0));
+        vec3 bevelCol = vec3(0.10, 0.15, 0.24) * (0.45 + 0.85 * max(dot(N, keyL), 0.0)) + vec3(0.88, 0.74, 0.50) * fresnel * 0.45;
+
+        // Luminous iridescent Broncolor catchlight gliding over dark EUV photolithography die streets
+        vec3 fabCol = siBase
+          + irid * (0.045 + 0.105 * patchHash) * (0.28 + 0.92 * diagSweep + 0.35 * secondarySweep)
+          + irid * (dieGrid * 0.19 + subGrid * 0.055 + traceBus * 0.09) * (0.38 + 0.88 * diagSweep)
+          + mix(vec3(0.82, 0.88, 0.96), irid, 0.55) * (specMirror * 0.24 + diagSweep * 0.11)
+          + vec3(0.55, 0.74, 0.96) * fresnel * 0.28;
+
+        vec3 col = mix(bevelCol, fabCol, isFrontFace);
+        col = softShoulderHDR(col, 0.78, 1.85);
+        col = applyExp2Fog(col, vWorldPos, cameraPosition, uFogColor, uFogDensity);
+
+        gl_FragColor = vec4(col, 1.0);
       }
     `,
   });

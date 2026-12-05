@@ -442,6 +442,7 @@ const state = {
 
   autoPlaying: false,
 
+  pointerActive: false,
   pointerTargetX: 0.0,
   pointerTargetY: 0.0,
   pointerSmoothX: 0.0,
@@ -794,6 +795,7 @@ let lastDragY = 0;
 function updatePointerCoords(clientX, clientY) {
   const nx = clamp((clientX / Math.max(1, vp.w)) * 2 - 1, -1, 1);
   const ny = clamp(-((clientY / Math.max(1, vp.h)) * 2 - 1), -1, 1);
+  state.pointerActive = true;
   state.pointerTargetX = nx;
   state.pointerTargetY = ny;
   mouseNDC.set(nx, ny);
@@ -1035,6 +1037,38 @@ function computeDirectorAutoSpeed(p) {
   return 0.0155 * dwellFactor * scaleSoar;
 }
 
+const COMPACT_SCULPT_X_STOPS = [
+  [0.000, 0.0],
+  [0.065, 0.0],
+  [0.125, SPATIAL_ANCHORS.identityCore.sculpturePos[0]],
+  [0.160, -1.1],
+  [0.215, SPATIAL_ANCHORS.bareMetal.sculpturePos[0]],
+  [0.290, SPATIAL_ANCHORS.cmeWaveguide.sculpturePos[0]],
+  [0.355, SPATIAL_ANCHORS.projects[0].sculpturePos[0]],
+  [0.390, SPATIAL_ANCHORS.projects[1].sculpturePos[0]],
+  [0.425, SPATIAL_ANCHORS.projects[2].sculpturePos[0]],
+  [0.460, SPATIAL_ANCHORS.projects[3].sculpturePos[0]],
+  [0.495, SPATIAL_ANCHORS.projects[4].sculpturePos[0]],
+  [0.530, SPATIAL_ANCHORS.projects[5].sculpturePos[0]],
+  [0.562, 0.0],
+  [0.635, 0.0],
+  [0.740, SPATIAL_ANCHORS.playableOrrery.sculpturePos[0]],
+  [0.785, 0.0],
+  [1.000, 0.0],
+];
+
+function sampleCompactSculptX(p) {
+  for (let i = 0; i < COMPACT_SCULPT_X_STOPS.length - 1; i++) {
+    const a = COMPACT_SCULPT_X_STOPS[i];
+    const b = COMPACT_SCULPT_X_STOPS[i + 1];
+    if (p >= a[0] && p <= b[0]) {
+      const u = smoothstep(a[0], b[0], p);
+      return lerp(a[1], b[1], u);
+    }
+  }
+  return 0.0;
+}
+
 function stepAndRender(dt, immediateSync = false) {
   state.time += dt;
 
@@ -1205,16 +1239,40 @@ function stepAndRender(dt, immediateSync = false) {
   const parallaxMask = smoothstep(0.02, 0.048, state.progress);
   const parallaxScale = isCompact ? 0.12 : 0.32;
 
-  // Compact mode: softly attenuate lateral pos.x slalom swing across Acts 01-04 so camera glides poised & centered
-  const compactSlalomMask = isCompact
-    ? smoothstep(0.08, 0.12, state.progress) * (1.0 - smoothstep(0.54, 0.58, state.progress))
-    : 0.0;
-
+  // Compact mode: smoothly center every sculpture dead-on (x = 50% museum pedestal!) beneath centered typography,
+  // and frame Act 06 Orrery cleanly below the 2x2 portal grid on Foldable (720x840) & Mobile (390x640)!
   finalPos.copy(sample.pos);
-  if (compactSlalomMask > 1e-5) {
-    finalPos.x *= lerp(1.0, 0.48, compactSlalomMask);
-  }
   finalLook.copy(sample.look);
+
+  if (isCompact) {
+    const centerMask =
+      smoothstep(0.075, 0.115, state.progress) *
+      (1.0 - smoothstep(0.760, 0.795, state.progress));
+    if (centerMask > 1e-5) {
+      const sx = sampleCompactSculptX(state.progress);
+      // Poise camera gently on-axis with subtle 3/4 dimensionality while centering sculpture dead-on!
+      finalPos.x = lerp(finalPos.x, sx * 0.55, centerMask);
+      finalLook.x = lerp(finalLook.x, sx, centerMask);
+    }
+
+    // Pull compact gallery camera slightly closer (-1.0m) across Acts 02-04 for heroic pedestal scale,
+    // widen Act 01B milestones (+4.8m pullback so all 3 sapphire-gold plinths frame cleanly with zero edge crop!),
+    // and balance Act 06 Orrery pullback (+2.4m) so it floats dead-centered between cards and bottom rail!
+    const milestonesCompactMask =
+      smoothstep(0.135, 0.158, state.progress) *
+      (1.0 - smoothstep(0.168, 0.195, state.progress));
+    const galleryCloseMask =
+      smoothstep(0.185, 0.215, state.progress) *
+      (1.0 - smoothstep(0.540, 0.565, state.progress));
+    const orreryShowcaseMask =
+      smoothstep(0.685, 0.730, state.progress) *
+      (1.0 - smoothstep(0.758, 0.790, state.progress));
+    finalPos.z += 6.5 * milestonesCompactMask - 1.0 * galleryCloseMask + 2.4 * orreryShowcaseMask;
+    if (milestonesCompactMask > 1e-5) {
+      finalPos.x = lerp(finalPos.x, -1.05, milestonesCompactMask);
+      finalLook.x = lerp(finalLook.x, -1.05, milestonesCompactMask);
+    }
+  }
 
   forwardVec.subVectors(finalLook, finalPos);
   if (forwardVec.lengthSq() < 1e-8) {
@@ -1242,14 +1300,22 @@ function stepAndRender(dt, immediateSync = false) {
     .addScaledVector(rightVec, pxOffset * 0.55)
     .addScaledVector(orthoUpVec, pyOffset * 0.55);
 
-  // Compact/portrait upward gallery pitch (~+7.5 deg): shifts sculptures cleanly into lower 56%-84% pedestal zone,
-  // eliminating the empty bottom void and opening 300px+ of pure dark sky above for zero text-sculpture collisions!
+  // Compact/portrait upward gallery pitch: shifts sculptures cleanly into lower 56%-86% pedestal zone,
+  // softens slightly on Act 01B plinths (above bottom rail!) and centers Act 06 Orrery dead-center in y=58%..88%!
   const galleryPitchMask = isCompact
     ? smoothstep(0.055, 0.105, state.progress) * (1.0 - smoothstep(0.755, 0.805, state.progress))
     : 0.0;
   if (galleryPitchMask > 1e-5) {
     const viewDist = Math.max(1.0, finalLook.distanceTo(finalPos));
-    finalLook.addScaledVector(orthoUpVec, viewDist * 0.132 * galleryPitchMask);
+    const milestonesCompactMask =
+      smoothstep(0.135, 0.158, state.progress) *
+      (1.0 - smoothstep(0.168, 0.195, state.progress));
+    const orreryExtra =
+      smoothstep(0.685, 0.730, state.progress) *
+      (1.0 - smoothstep(0.758, 0.790, state.progress));
+    let pitchTan = lerp(0.142, 0.192, orreryExtra);
+    pitchTan = lerp(pitchTan, 0.068, milestonesCompactMask);
+    finalLook.addScaledVector(orthoUpVec, viewDist * pitchTan * galleryPitchMask);
   }
 
   // Recompute exact forward view axis after parallax & compact pitch offset
@@ -1289,13 +1355,19 @@ function stepAndRender(dt, immediateSync = false) {
 
   // ---------------------------------------------------------------------------
   // 5. 3D Mouse Raycaster for PBR Ferro-Core & 32,768-Shard Vortex Forcefield
+  //    (Keep ray off-sculpture until real pointer interaction so Act 01 rests mirror-calm!)
   // ---------------------------------------------------------------------------
-  raycaster.setFromCamera(mouseNDC, camera);
-  if (Number.isFinite(raycaster.ray.origin.x)) {
-    mouseRayOrigin.copy(raycaster.ray.origin);
-  }
-  if (Number.isFinite(raycaster.ray.direction.x)) {
-    mouseRayDir.copy(raycaster.ray.direction);
+  if (state.pointerActive) {
+    raycaster.setFromCamera(mouseNDC, camera);
+    if (Number.isFinite(raycaster.ray.origin.x)) {
+      mouseRayOrigin.copy(raycaster.ray.origin);
+    }
+    if (Number.isFinite(raycaster.ray.direction.x)) {
+      mouseRayDir.copy(raycaster.ray.direction);
+    }
+  } else {
+    mouseRayOrigin.set(0, 9999, 0);
+    mouseRayDir.set(0, 0, -1);
   }
 
   // ---------------------------------------------------------------------------

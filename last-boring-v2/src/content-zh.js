@@ -55,25 +55,25 @@ export const CONTENT_ZH = {
     role: '系统架构师 · 交互设计者',
     lead: '从裸金属硅片向上构建云与网络系统——',
     italic: '深潜系统底层，精雕交互表层。',
-    caption: '既在乎系统在引擎盖下的确定性运转，也在乎界面落入指尖时的清澈与分寸。',
+    caption: '既在乎引擎盖下的确定性运转，也在乎落入指尖时的清澈与分寸。',
     milestones: {
       google: {
         era: '当下',
         place: 'Google Cloud',
         role: 'GCE Bare Metal 团队',
-        note: '让专用物理服务器成为云原生平台的一等公民。',
+        note: '让专用物理服务器成为云原生一等公民。',
       },
       ucla: {
         era: '博士',
         place: 'UCLA 计算机科学',
         role: '师从 Songwu Lu 教授',
-        note: '追踪真实网络系统如何失效、自愈与逼近极限。',
+        note: '追踪真实网络系统如何失效、自愈与演进。',
       },
       sjtu: {
         era: '本科',
         place: '上海交通大学',
         role: '电子工程学士',
-        note: '硬件电路、通信信号与物理层工程底座。',
+        note: '硬件电路、通信信号与物理层工程根基。',
       },
     },
   },
@@ -106,7 +106,7 @@ export const CONTENT_ZH = {
     kicker: '03  /  架构落地 · 平台实践',
     headline: 'Google Cloud × 芝商所 CME',
     headlineItalic: '超低延迟全球金融交易底座。',
-    body: '在 GCE Bare Metal 侧参与构建 Google Cloud 与 CME Group 联合低延迟交易平台，将物理裸机精度与确定性网络带入核心金融市场。',
+    body: '在 GCE Bare Metal 侧参与构建 Google Cloud 与 CME Group 联合低延迟交易平台，将物理裸机精度与确定性网络带入全球金融市场。',
     provenance: '架构背景引自 Google Cloud（U4 计算实例）与 CME Group 公开技术公报。',
     links: [
       {
@@ -190,7 +190,7 @@ export const CONTENT_ZH = {
   research: {
     kicker: '05  /  学术发表长卷  ·  2019–2023',
     headline: '十二篇顶会与期刊代表作',
-    sub: 'SIGCOMM  ·  MobiCom (×4)  ·  NSDI (×2)  ·  IEEE TMC  ·  IEEE/ACM TON  ·  TOSN  ·  CNS  ·  IJCNN',
+    sub: 'SIGCOMM  ·  MobiCom\u00A0(×4)  ·  NSDI\u00A0(×2)  ·  IEEE\u00A0TMC  ·  IEEE/ACM\u00A0TON  ·  TOSN  ·  CNS  ·  IJCNN',
     papers: [
       {
         num: '01',
@@ -284,30 +284,30 @@ export const CONTENT_ZH = {
     headline: '当系统理性遇见审美与博弈。',
     portals: {
       'seven-editions': {
-        tag: '七日轮转视觉实验室',
+        tag: '七日视觉实验室',
         title: '七日主页变奏展厅',
-        desc: '经典 · 棱镜 · 巨石 · 示波 · 银幕 · 星轨 · 空间，同源身份的七种空间演绎。',
+        desc: '经典·棱镜·巨石·示波·银幕·星轨·空间，七境轮转。',
         cta: '进入七日展厅 ↗',
         url: '../../editions/',
       },
       'daily-tech': {
         tag: '持续技术深读',
         title: '每日前沿系统札记',
-        desc: '围绕 AI 推理系统、算力硅片与云底座的深度拆解归档。',
+        desc: 'AI 推理系统、算力硅片与云底座深度拆解归档。',
         cta: '阅读技术札记 ↗',
         url: '../../daily-tech/',
       },
       'devils-plan': {
-        tag: '27 局完整可玩策略游戏',
-        title: '《魔鬼的计谋 S3》竞技场',
-        desc: '内置智能博弈对手的 27 款高张力推理与筹码策略网页复刻。',
+        tag: '27 局可玩策略游戏',
+        title: '《魔鬼的计谋 S3》',
+        desc: '27 局内置智能对手的推理与筹码博弈网页复刻。',
         cta: '进入博弈剧场 ↗',
         url: '../../devils-plan-s3/',
       },
       'the-genius': {
         tag: '20 局经典死亡竞赛',
-        title: '《游戏的法则》竞技场',
-        desc: '20 款经典数学与心理博弈死亡竞赛的完整交互重制。',
+        title: '《游戏的法则》',
+        desc: '20 局经典数学与心理博弈死亡竞赛交互重制。',
         cta: '挑战死亡竞赛 ↗',
         url: '../../the-genius-death-match/',
       },

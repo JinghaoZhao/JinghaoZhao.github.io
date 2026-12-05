@@ -61,21 +61,21 @@ export const CAMERA_WAYPOINTS = [
   { t: 0.125, pos: [-2.6, 1.5, -30.5], look: [1.5, 1.45, -45.0], fov: 42, bank: -0.025 },
   { t: 0.160, pos: [1.5, 1.9, -46.2], look: [-1.85, 0.85, -62.0], fov: 46, bank: 0.032 },
 
-  // Act 02: GCE Bare Metal Titanium Blade Array
-  { t: 0.215, pos: [3.8, 2.35, -78.0], look: [-1.8, 0.6, -96.0], fov: 43, bank: -0.038 },
-  { t: 0.250, pos: [1.2, 1.6, -92.0], look: [-1.2, 0.7, -114.0], fov: 44, bank: -0.015 },
+  // Act 02: GCE Bare Metal Titanium Blade Array (closer monumental framing + continuous transition to CME!)
+  { t: 0.215, pos: [3.4, 2.18, -80.4], look: [-1.45, 0.65, -96.0], fov: 42, bank: -0.036 },
+  { t: 0.250, pos: [0.4, 1.72, -102.5], look: [1.1, 0.92, -135.0], fov: 43, bank: -0.014 },
 
   // Act 03: Google Cloud x CME Deterministic Optical Waveguide
-  { t: 0.290, pos: [-3.5, 1.9, -118.0], look: [1.6, 1.0, -137.0], fov: 43, bank: 0.04 },
-  { t: 0.322, pos: [-1.0, 1.7, -134.0], look: [-1.5, 1.4, -158.0], fov: 44, bank: 0.018 },
+  { t: 0.290, pos: [-3.15, 1.78, -120.4], look: [1.35, 0.96, -137.0], fov: 42, bank: 0.038 },
+  { t: 0.322, pos: [-0.85, 1.65, -137.5], look: [-1.85, 1.4, -168.0], fov: 43, bank: 0.018 },
 
-  // Act 04: The Seven Systems Open Sculptural Gallery (slaloming gracefully with subtle banking!)
-  { t: 0.355, pos: [2.8, 1.65, -156.0], look: [-2.6, 1.5, -173.0], fov: 43, bank: -0.035 }, // SEED
-  { t: 0.390, pos: [-2.8, 1.75, -186.0], look: [2.6, 1.55, -203.0], fov: 43, bank: 0.035 }, // SecureSIM
-  { t: 0.425, pos: [2.8, 1.80, -216.0], look: [-2.6, 1.6, -233.0], fov: 43, bank: -0.035 }, // Flora
-  { t: 0.460, pos: [-2.8, 1.85, -246.0], look: [2.6, 1.5, -263.0], fov: 43, bank: 0.035 }, // Sonica
-  { t: 0.495, pos: [2.8, 1.85, -276.0], look: [-2.6, 1.6, -293.0], fov: 43, bank: -0.035 }, // Mobile VR
-  { t: 0.530, pos: [-2.8, 1.95, -306.0], look: [2.6, 1.7, -323.0], fov: 43, bank: 0.035 }, // GPT-Code-Learner
+  // Act 04: The Seven Systems Open Sculptural Gallery (closer 15.2m museum framing + graceful banking!)
+  { t: 0.355, pos: [2.6, 1.65, -157.8], look: [-2.15, 1.48, -173.0], fov: 41.5, bank: -0.034 }, // SEED
+  { t: 0.390, pos: [-2.6, 1.75, -187.8], look: [2.15, 1.52, -203.0], fov: 41.5, bank: 0.034 }, // SecureSIM
+  { t: 0.425, pos: [2.6, 1.80, -217.8], look: [-2.15, 1.58, -233.0], fov: 41.5, bank: -0.034 }, // Flora
+  { t: 0.460, pos: [-2.6, 1.85, -247.8], look: [2.15, 1.48, -263.0], fov: 41.5, bank: 0.034 }, // Sonica
+  { t: 0.495, pos: [2.6, 1.85, -277.8], look: [-2.15, 1.58, -293.0], fov: 41.5, bank: -0.034 }, // Mobile VR
+  { t: 0.530, pos: [-2.6, 1.95, -307.8], look: [2.15, 1.68, -323.0], fov: 41.5, bank: 0.034 }, // GPT-Code-Learner
   { t: 0.562, pos: [0.0, 2.10, -338.0], look: [0.0, 2.16, -358.0], fov: 45, bank: 0.008 }, // Acemap Cloud
 
   // Act 05: Ascending 12-Publication Helical Sanctuary
@@ -84,7 +84,7 @@ export const CAMERA_WAYPOINTS = [
   { t: 0.680, pos: [2.8, 9.4, -424.0], look: [-1.6, 9.8, -452.0], fov: 46, bank: -0.03 },
 
   // Act 06: 7-Edition Mechanical Orrery & 47 Mind-Game Portals
-  { t: 0.740, pos: [-2.4, 11.4, -475.0], look: [0.9, 11.2, -498.0], fov: 44, bank: 0.024 },
+  { t: 0.740, pos: [-2.1, 11.4, -476.8], look: [0.95, 11.25, -498.0], fov: 43, bank: 0.022 },
   { t: 0.782, pos: [0.0, 12.6, -514.0], look: [0.0, 13.8, -578.0], fov: 48, bank: 0.0 },
 
   // Act 07: 32,768-Shard Micro-Lattice -> 4-Order-of-Magnitude Planetary Pull-Back
@@ -121,8 +121,8 @@ export const SPATIAL_ANCHORS = {
     heroTextPos: [-2.6, 1.85, -42.5],
     heroTextRot: [0.0, 0.22, 0.0],
     cssScale: 0.0115,
-    tetherOrigin: [0.5, 1.55, -43.2],
-    tetherTarget: [1.35, 1.55, -44.6],
+    tetherOrigin: [0.54, 1.94, -43.20],
+    tetherTarget: [1.30, 1.55, -44.59],
     milestones: [
       { id: 'google', pos: [-3.4, 0.75, -55.5], rot: [0.0, 0.24, 0.0], plinthPos: [-3.4, -2.1, -55.5] },
       { id: 'ucla', pos: [-1.2, 1.30, -61.0], rot: [0.0, 0.16, 0.0], plinthPos: [-1.2, -1.8, -61.0] },
@@ -135,8 +135,8 @@ export const SPATIAL_ANCHORS = {
     mainTextPos: [2.7, 1.55, -93.0],
     mainTextRot: [0.0, -0.24, 0.0],
     cssScale: 0.0115,
-    tetherOrigin: [-0.2, 1.25, -94.2],
-    tetherTarget: [-1.4, 0.9, -95.4],
+    tetherOrigin: [-0.52, 1.15, -93.78],
+    tetherTarget: [-1.40, 0.90, -95.40],
     tierCallouts: [
       { index: '01', pos: [-6.15, -1.35, -92.5], rot: [0.0, 0.28, 0.0], pin: [-4.1, -1.35, -94.5] },
       { index: '02', pos: [-6.15, 0.35, -95.0], rot: [0.0, 0.28, 0.0], pin: [-4.1, 0.35, -95.8] },
@@ -149,8 +149,8 @@ export const SPATIAL_ANCHORS = {
     textPos: [-2.5, 1.55, -134.0],
     textRot: [0.0, 0.24, 0.0],
     cssScale: 0.0115,
-    tetherOrigin: [0.2, 1.15, -135.0],
-    tetherTarget: [1.5, 0.95, -136.5],
+    tetherOrigin: [0.58, 1.38, -134.77],
+    tetherTarget: [1.42, 0.91, -136.55],
   },
 
   projects: [
@@ -160,8 +160,8 @@ export const SPATIAL_ANCHORS = {
       sculpturePos: [-3.5, 1.35, -173.0],
       textPos: [2.35, 1.55, -170.5],
       textRot: [0.0, -0.25, 0.0],
-      tetherOrigin: [-0.3, 1.35, -171.5],
-      tetherTarget: [-1.8, 1.35, -172.6],
+      tetherOrigin: [-0.60, 1.85, -171.25],
+      tetherTarget: [-1.51, 1.35, -172.56],
       sculptureKind: 'sim-wafer',
       accent: '#d8b98a',
     },
@@ -171,8 +171,8 @@ export const SPATIAL_ANCHORS = {
       sculpturePos: [3.5, 1.45, -203.0],
       textPos: [-2.35, 1.6, -200.5],
       textRot: [0.0, 0.25, 0.0],
-      tetherOrigin: [0.3, 1.45, -201.5],
-      tetherTarget: [1.8, 1.45, -202.6],
+      tetherOrigin: [0.60, 1.90, -201.25],
+      tetherTarget: [1.53, 1.45, -202.55],
       sculptureKind: 'titanium-gyro',
       accent: '#7ca8d6',
     },
@@ -182,8 +182,8 @@ export const SPATIAL_ANCHORS = {
       sculpturePos: [-3.5, 1.5, -233.0],
       textPos: [2.35, 1.65, -230.5],
       textRot: [0.0, -0.25, 0.0],
-      tetherOrigin: [-0.3, 1.5, -231.5],
-      tetherTarget: [-1.8, 1.5, -232.6],
+      tetherOrigin: [-0.60, 1.95, -231.25],
+      tetherTarget: [-1.73, 1.5, -233.08],
       sculptureKind: 'glass-strata',
       accent: '#8ec5b6',
     },
@@ -193,8 +193,8 @@ export const SPATIAL_ANCHORS = {
       sculpturePos: [3.5, 1.25, -263.0],
       textPos: [-2.35, 1.65, -260.5],
       textRot: [0.0, 0.25, 0.0],
-      tetherOrigin: [0.3, 1.35, -261.5],
-      tetherTarget: [1.7, 1.15, -262.6],
+      tetherOrigin: [0.60, 1.95, -261.25],
+      tetherTarget: [1.65, 1.19, -263.05],
       sculptureKind: 'wave-topography',
       accent: '#d8b98a',
     },
@@ -204,8 +204,8 @@ export const SPATIAL_ANCHORS = {
       sculpturePos: [-3.5, 1.55, -293.0],
       textPos: [2.35, 1.7, -290.5],
       textRot: [0.0, -0.25, 0.0],
-      tetherOrigin: [-0.3, 1.55, -291.5],
-      tetherTarget: [-1.8, 1.55, -292.6],
+      tetherOrigin: [-0.60, 2.00, -291.25],
+      tetherTarget: [-1.65, 1.55, -293.05],
       sculptureKind: 'laminar-ribbon',
       accent: '#9bb8e8',
     },
@@ -215,8 +215,8 @@ export const SPATIAL_ANCHORS = {
       sculpturePos: [3.5, 1.65, -323.0],
       textPos: [-2.35, 1.75, -320.5],
       textRot: [0.0, 0.25, 0.0],
-      tetherOrigin: [0.3, 1.65, -321.5],
-      tetherTarget: [1.8, 1.65, -322.6],
+      tetherOrigin: [0.60, 2.05, -321.25],
+      tetherTarget: [1.72, 1.65, -322.58],
       sculptureKind: 'syntax-constellation',
       accent: '#c8bfe8',
     },
@@ -226,7 +226,7 @@ export const SPATIAL_ANCHORS = {
       sculpturePos: [0.0, 2.2, -358.0],
       textPos: [-3.6, 2.35, -352.5],
       textRot: [0.0, 0.22, 0.0],
-      tetherOrigin: [-1.2, 2.2, -354.0],
+      tetherOrigin: [-0.63, 2.65, -353.16],
       tetherTarget: [-0.2, 2.2, -356.8],
       sculptureKind: 'acemap-cloud',
       accent: '#f3efe6',
