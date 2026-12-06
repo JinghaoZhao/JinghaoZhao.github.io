@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-05",
+  "updated_at": "2026-12-06",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2268,6 +2268,29 @@
       "excerpt": "AMD 在 MI355X 上以真实编程会话轨迹测试 ATOMesh，发现高并发解码先耗尽 KV 缓存而非算力；分离式推理、上下文并行及分层缓存揭示交互延迟与每卡吞吐的取舍。",
       "reading_minutes": 9,
       "source_link_note": "AMD ROCm Blogs 免费全文，标注原文阅读时长 12 分钟。"
+    },
+    {
+      "id": "2026-12-06-nvidia-tensor-flop-utilization",
+      "sequence": 108,
+      "title": "5400万 GPU 小时的实测：为什么大模型训练的算力利用率只有 17.2%？",
+      "source_title": "Measure GPU Compute Efficiency at Scale with NVIDIA Tensor Flop Utilization",
+      "source_author": "Connor Pedersen, Matt Nightingale, Collin Neale, Dong Ahn, Michel Migdal",
+      "source_date": "2026-12-04",
+      "source_url": "https://developer.nvidia.com/blog/measure-gpu-compute-efficiency-at-scale-with-nvidia-tensor-flop-utilization",
+      "delivery_date": "2026-12-06",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-06-nvidia-tensor-flop-utilization.md",
+      "tags": [
+        "AI Infra",
+        "GPU",
+        "训练",
+        "性能分析",
+        "NVIDIA"
+      ],
+      "excerpt": "NVIDIA 以张量计算流水线活跃周期与时钟频率构造 TFU，验证其与 MFU 的一致性，并通过 5480 万 GPU 小时的工作负载揭示利用率与实际训练效率的区别。",
+      "reading_minutes": 7,
+      "source_link_note": "NVIDIA Technical Blog 免费全文，原文标注阅读时间 13 分钟。"
     }
   ]
 }
