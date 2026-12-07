@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-06",
+  "updated_at": "2026-12-07",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2291,6 +2291,27 @@
       "excerpt": "NVIDIA 以张量计算流水线活跃周期与时钟频率构造 TFU，验证其与 MFU 的一致性，并通过 5480 万 GPU 小时的工作负载揭示利用率与实际训练效率的区别。",
       "reading_minutes": 7,
       "source_link_note": "NVIDIA Technical Blog 免费全文，原文标注阅读时间 13 分钟。"
+    },
+    {
+      "id": "2026-12-07-ai2-molmo3-spatial-grounding",
+      "sequence": 109,
+      "title": "从识图到空间测量：80 亿参数的 Molmo 3 如何补上机器人视觉的几何短板",
+      "source_title": "Molmo 3: Bringing 3D understanding and grounding to an open vision-language model",
+      "source_author": "Ai2",
+      "source_date": "2026-12-03",
+      "source_url": "https://allenai.org/blog/molmo3",
+      "delivery_date": "2026-12-07",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-07-ai2-molmo3-spatial-grounding.md",
+      "tags": [
+        "AI",
+        "多模态模型",
+        "机器人",
+        "空间推理",
+        "开放模型"
+      ],
+      "excerpt": "Molmo 3 通过点级几何监督、原生视觉定位和多视角学习提升空间感知，在多项深度、法向与复杂机器人操作评测中取得优势，同时保留通用视觉能力。"
     }
   ]
 }
