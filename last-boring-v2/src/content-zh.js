@@ -31,7 +31,7 @@ export const CONTENT_ZH = {
   slide0: {
     deckHeader: '个人学术与工程履历  —  默认演示文稿 v1.0',
     slideCounter: '第 1 / 24 页',
-    title: '赵敬浩  Jinghao Zhao',
+    title: '赵璟浩  Jinghao Zhao',
     subtitle: 'Google Cloud 软件工程师  ·  加州大学洛杉矶分校（UCLA）计算机科学博士',
     bullets: [
       '当前方向：Google Cloud — GCE Bare Metal 裸金属云基础设施',
