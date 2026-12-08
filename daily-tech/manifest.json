@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-08",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2312,6 +2312,29 @@
         "开放模型"
       ],
       "excerpt": "Molmo 3 通过点级几何监督、原生视觉定位和多视角学习提升空间感知，在多项深度、法向与复杂机器人操作评测中取得优势，同时保留通用视觉能力。"
+    },
+    {
+      "id": "2026-12-08-huggingface-harness-adapters",
+      "sequence": 110,
+      "title": "同一个 AI 模型换个执行框架就会变强？Hugging Face 用强化学习重做智能体的效率账",
+      "source_title": "Harness Adapters for All, Now!",
+      "source_author": "Ben Burtenshaw, Younes B, Nathan Habib, Lysandre",
+      "source_date": "2026-12-07",
+      "source_url": "https://huggingface.co/blog/harness-adapters-for-all",
+      "delivery_date": "2026-12-08",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-08-huggingface-harness-adapters.md",
+      "tags": [
+        "AI Agent",
+        "强化学习",
+        "开放模型",
+        "LoRA",
+        "软件工程"
+      ],
+      "excerpt": "Hugging Face 在六种执行框架中训练专用 LoRA，揭示限时任务成功率、推理 token、任务难度筛选及训练基础设施之间的关系；降低基础模型推理强度有时比适配更有效。",
+      "reading_minutes": 10,
+      "source_link_note": "Hugging Face 官方技术博客免费全文。"
     }
   ]
 }
