@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-11",
+  "updated_at": "2026-12-12",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2357,6 +2357,31 @@
       "excerpt": "Epoch AI 对79个开放权重模型的分析发现，单位显存每层缓存的上下文长度年化增长2.3倍，前沿模型增长更快。理解架构优化与实际推理瓶颈的区别，才能判断这一效率红利如何传导至服务成本和基础设施需求。",
       "reading_minutes": 9,
       "source_link_note": "原文公开，含完整数据表；CC BY 4.0 授权，本文为原创中文解读。"
+    },
+    {
+      "id": "2026-12-12-cloudflare-infire-rust-inference",
+      "sequence": 112,
+      "title": "预填充快 44%，Cloudflare 却决定不再自研新模型推理：Infire 的性能与维护成本",
+      "source_title": "Open-sourcing Infire: Lessons from building an inference engine in Rust",
+      "source_author": "Sven Sauleau",
+      "source_date": "2026-12-11",
+      "source_url": "https://blog.cloudflare.com/open-sourcing-infire/",
+      "delivery_date": "2026-12-12",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-12-cloudflare-infire-rust-inference.md",
+      "tags": [
+        "AI 推理",
+        "Cloudflare",
+        "Infire",
+        "GPU",
+        "Rust",
+        "KV Cache",
+        "分离式推理",
+        "开源"
+      ],
+      "excerpt": "Cloudflare 自研 Rust 推理引擎 Infire 在 Kimi K2.7 Code 高并发测试中预填充最高快约 44%，却选择不用于新模型部署；拆解 RDMA 缓存交接、跨 GPU 并行布局、性能边界及持续维护成本。",
+      "reading_minutes": 18
     }
   ]
 }
