@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-12",
+  "updated_at": "2026-12-15",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2382,6 +2382,26 @@
       ],
       "excerpt": "Cloudflare 自研 Rust 推理引擎 Infire 在 Kimi K2.7 Code 高并发测试中预填充最高快约 44%，却选择不用于新模型部署；拆解 RDMA 缓存交接、跨 GPU 并行布局、性能边界及持续维护成本。",
       "reading_minutes": 18
+    },
+    {
+      "id": "2026-12-15-ai2-olmo-google-cloud-tpu",
+      "sequence": 113,
+      "title": "下一代 Olmo 的效率实验：用稀疏专家与混合注意力重构训练成本",
+      "source_title": "Training the next Olmo with Google Cloud TPUs",
+      "source_author": "Ai2",
+      "source_date": "2026-12-10",
+      "source_url": "https://allenai.org/blog/google-cloud-neurips",
+      "delivery_date": "2026-12-15",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-15-ai2-olmo-google-cloud-tpu.md",
+      "tags": [
+        "Olmo",
+        "TPU",
+        "MoE",
+        "AI训练"
+      ],
+      "excerpt": "从稀疏专家、混合注意力、跨框架复现与集群利用率理解下一代 Olmo 的阶段性训练效率。"
     }
   ]
 }
