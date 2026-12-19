@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-19",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2402,6 +2402,26 @@
         "AI训练"
       ],
       "excerpt": "从稀疏专家、混合注意力、跨框架复现与集群利用率理解下一代 Olmo 的阶段性训练效率。"
+    },
+    {
+      "id": "2026-12-19-minimax-m4-rl-mopd",
+      "title": "每轮多想一点，总输出反而少了两成：MiniMax M4 的后训练实验",
+      "source_title": "Behind MiniMax M4’s RL and MOPD: Simple but Effective Algorithms at 3T Scale",
+      "source_url": "https://www.minimax.io/blog/m4-rl-mopd",
+      "source_author": "MiniMax Research",
+      "source_date": "2026-12-16",
+      "delivery_date": "2026-12-19",
+      "sequence": 114,
+      "file": "posts/2026-12-19-minimax-m4-rl-mopd.md",
+      "status": "full",
+      "kind": "daily",
+      "tags": [
+        "MiniMax",
+        "强化学习",
+        "蒸馏",
+        "FP4"
+      ],
+      "excerpt": "从工具调用的时间成本，到短窗口蒸馏和罕见词漂移，拆解 M4 后训练中的对照实验。"
     }
   ]
 }
