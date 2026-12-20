@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-19",
+  "updated_at": "2026-12-20",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2422,6 +2422,25 @@
         "FP4"
       ],
       "excerpt": "从工具调用的时间成本，到短窗口蒸馏和罕见词漂移，拆解 M4 后训练中的对照实验。"
+    },
+    {
+      "id": "2026-12-20-ripe-november-rpki-incident",
+      "sequence": 115,
+      "title": "根证书早到了约一刻钟，为什么数千条路由突然冒了出来？",
+      "source_title": "Observing BGP During the November RPKI Incident",
+      "source_author": "Bryton Herdes; Ties de Kock (contributor)",
+      "source_date": "2026-12-17",
+      "source_url": "https://labs.ripe.net/author/next-hopself/observing-bgp-during-the-november-rpki-incident/",
+      "delivery_date": "2026-12-20",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-20-ripe-november-rpki-incident.md",
+      "tags": [
+        "BGP",
+        "RPKI",
+        "互联网基础设施"
+      ],
+      "excerpt": "RIPE 的信任锚证书提前发布，数千个无效前缀开始传播，最多 85 个有效前缀却从观测中消失。两轮额外更新揭示了验证标签的代价。"
     }
   ]
 }
