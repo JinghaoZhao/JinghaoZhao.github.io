@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-21",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2441,6 +2441,25 @@
         "互联网基础设施"
       ],
       "excerpt": "RIPE 的信任锚证书提前发布，数千个无效前缀开始传播，最多 85 个有效前缀却从观测中消失。两轮额外更新揭示了验证标签的代价。"
+    },
+    {
+      "id": "2026-12-21-sglang-59494",
+      "sequence": 116,
+      "title": "显存吃紧时，哪段前缀值得留下？两张 H100 上的多智能体缓存实验",
+      "source_title": "[Feature][kv-control]: Soft eviction_priority (sum aggregation) & Hybrid Full+Mamba Support for OOB Session KV Control (#45189)",
+      "source_url": "https://github.com/sgl-project/sglang/issues/59494",
+      "source_author": "capri-xiyue",
+      "source_date": "2026-12-18",
+      "delivery_date": "2026-12-21",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-21-sglang-59494.md",
+      "tags": [
+        "SGLang",
+        "KV Cache",
+        "多智能体"
+      ],
+      "excerpt": "两组 H100 回放揭示共享前缀计分与混合模型状态快照怎样影响重算量和首词元延迟。"
     }
   ]
 }
