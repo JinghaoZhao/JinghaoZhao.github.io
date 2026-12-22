@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-21",
+  "updated_at": "2026-12-22",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2460,6 +2460,25 @@
         "多智能体"
       ],
       "excerpt": "两组 H100 回放揭示共享前缀计分与混合模型状态快照怎样影响重算量和首词元延迟。"
+    },
+    {
+      "id": "2026-12-22-anthropic-piloting-a-speed-limit",
+      "sequence": 117,
+      "title": "让新模型等十四天：Anthropic 能管住调用，为什么管不住研究成果？",
+      "source_title": "Piloting a speed limit on AI self-improvement",
+      "source_author": "Anthropic",
+      "source_date": "2026-12-21",
+      "source_url": "https://www.anthropic.com/news/piloting-a-speed-limit",
+      "delivery_date": "2026-12-22",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-22-anthropic-piloting-a-speed-limit.md",
+      "tags": [
+        "AI 治理",
+        "递归自我改进",
+        "数据溯源"
+      ],
+      "excerpt": "两代模型用于受限研究的算力占比从约 12% 降到 0.3%，跨智能体复用的科研成果却难以追踪。"
     }
   ]
 }
