@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-22",
+  "updated_at": "2026-12-23",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2479,6 +2479,25 @@
         "数据溯源"
       ],
       "excerpt": "两代模型用于受限研究的算力占比从约 12% 降到 0.3%，跨智能体复用的科研成果却难以追踪。"
+    },
+    {
+      "id": "2026-12-23-arxiv-2612-34628",
+      "sequence": 118,
+      "title": "重写 FFmpeg，为什么一支智能体团队能胜过 16 份程序的测试并集？",
+      "source_title": "Self-Managing Agent Teams Achieve Collective Intelligence",
+      "source_url": "https://arxiv.org/abs/2612.34628",
+      "source_author": "Xinglang Zhang, Hang Li, Donglin Bai, Yiqiu Guo, Xueting Han, Jing Bai",
+      "source_date": "2026-12-21",
+      "delivery_date": "2026-12-23",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-23-arxiv-2612-34628.md",
+      "tags": [
+        "智能体",
+        "软件工程",
+        "协作"
+      ],
+      "excerpt": "重写 FFmpeg 时，动态派工如何补齐音视频依赖？从测试并集、调用成本与代码冲突看协作的收益。"
     }
   ]
 }
