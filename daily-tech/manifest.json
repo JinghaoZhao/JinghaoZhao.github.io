@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-23",
+  "updated_at": "2026-12-24",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2498,6 +2498,25 @@
         "协作"
       ],
       "excerpt": "重写 FFmpeg 时，动态派工如何补齐音视频依赖？从测试并集、调用成本与代码冲突看协作的收益。"
+    },
+    {
+      "id": "2026-12-24-arxiv-2612-25078",
+      "sequence": 119,
+      "title": "预测大模型推理延迟，为什么一次实测能胜过三千多组跑分？",
+      "source_title": "Estimating LLM Serving Latency Near and Beyond the Training Data",
+      "source_author": "Yasmin Moslem, John D. Kelleher",
+      "source_date": "2026-12-15",
+      "source_url": "https://arxiv.org/abs/2612.25078",
+      "delivery_date": "2026-12-24",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-24-arxiv-2612-25078.md",
+      "tags": [
+        "推理性能",
+        "GPU",
+        "容量规划"
+      ],
+      "excerpt": "三款新卡上的盲测揭示了跨部署预测的偏差，以及单点校准在缓存容量改变时为何失灵。"
     }
   ]
 }
