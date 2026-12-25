@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-24",
+  "updated_at": "2026-12-25",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2517,6 +2517,25 @@
         "容量规划"
       ],
       "excerpt": "三款新卡上的盲测揭示了跨部署预测的偏差，以及单点校准在缓存容量改变时为何失灵。"
+    },
+    {
+      "id": "2026-12-25-epoch-laptop-open-models-eci-gap",
+      "sequence": 120,
+      "title": "笔记本上的 AI，写代码落后半年，记事实却差了两年多",
+      "source_title": "Frontier AI performance arrives in laptop-sized open models approximately 11 months later",
+      "source_url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
+      "source_author": "Avery Yen",
+      "source_date": "2026-12-22",
+      "delivery_date": "2026-12-25",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-25-epoch-laptop-open-models-eci-gap.md",
+      "tags": [
+        "本地推理",
+        "开放权重",
+        "模型评测"
+      ],
+      "excerpt": "同一台 Mac 上生成最慢的模型反而更早交卷。Epoch 的实测揭示了综合分数、任务差距和实际耗时为何不同。"
     }
   ]
 }
