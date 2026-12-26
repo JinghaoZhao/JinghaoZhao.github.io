@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-25",
+  "updated_at": "2026-12-26",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2536,6 +2536,25 @@
         "模型评测"
       ],
       "excerpt": "同一台 Mac 上生成最慢的模型反而更早交卷。Epoch 的实测揭示了综合分数、任务差距和实际耗时为何不同。"
+    },
+    {
+      "id": "2026-12-26-anthropic-expanding-safeguards-ai-research",
+      "sequence": 121,
+      "title": "Claude 还能写 GPU 代码，为什么 Anthropic 要限制它研究预训练？",
+      "source_title": "Expanding our safeguards on AI research",
+      "source_author": "Sam McCandlish",
+      "source_date": "2026-12-18",
+      "source_url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+      "delivery_date": "2026-12-26",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-26-anthropic-expanding-safeguards-ai-research.md",
+      "tags": [
+        "预训练",
+        "Anthropic",
+        "AI 治理"
+      ],
+      "excerpt": "多数 GPU 内核请求不会被拦截，公开版 Claude 在内核开发上的能力增长却已受到限制。两种措施如何分工，内部模型为何例外？"
     }
   ]
 }
