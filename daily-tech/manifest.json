@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-26",
+  "updated_at": "2026-12-27",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2555,6 +2555,26 @@
         "AI 治理"
       ],
       "excerpt": "多数 GPU 内核请求不会被拦截，公开版 Claude 在内核开发上的能力增长却已受到限制。两种措施如何分工，内部模型为何例外？"
+    },
+    {
+      "id": "2026-12-27-dev-h100-inference-benchmark",
+      "title": "把流式消息当成 token，一次 H100 压测把吞吐提升 65% 测成了下降 18%",
+      "source_title": "I tested 5 inference techniques on one H100. My own benchmark got the best one backwards.",
+      "source_author": "Victor Omolayo",
+      "source_date": "2026-12-23",
+      "source_url": "https://dev.to/kingkonsole/i-tested-5-inference-techniques-on-one-h100-my-own-benchmark-got-the-best-one-backwards-3o2m",
+      "delivery_date": "2026-12-27",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-27-dev-h100-inference-benchmark.md",
+      "tags": [
+        "推理优化",
+        "vLLM",
+        "H100",
+        "性能测试"
+      ],
+      "excerpt": "同一张 H100 上，客户端漏数了一半输出，前缀缓存又一次零命中。服务端的三个计数器解释了压测里最容易误读的结果。",
+      "sequence": 122
     }
   ]
 }
