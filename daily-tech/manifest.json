@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "每日科技长文",
-  "updated_at": "2026-12-27",
+  "updated_at": "2026-12-29",
   "archive_notice": "历史中文正文已归档。原对话中的图片与交互组件不在此展示；合并回复中无法确认的独立发送日期保留为空。",
   "posts": [
     {
@@ -2575,6 +2575,26 @@
       ],
       "excerpt": "同一张 H100 上，客户端漏数了一半输出，前缀缓存又一次零命中。服务端的三个计数器解释了压测里最容易误读的结果。",
       "sequence": 122
+    },
+    {
+      "id": "2026-12-29-arxiv-2612-45079-lend",
+      "title": "百万 token 上下文，草稿缓存只留 2.5 MiB：LEND 如何借用主模型的注意力",
+      "source_title": "LEND: Ultra-Long-Context Speculative Decoding Needs Only One Reader",
+      "source_author": "Xiaolin Lin, Jingcun Wang, Kai-Chiang Wu, Bing Li, Grace Li Zhang",
+      "source_date": "2026-12-28",
+      "source_url": "https://arxiv.org/abs/2612.45079",
+      "delivery_date": "2026-12-29",
+      "kind": "daily",
+      "status": "full",
+      "file": "posts/2026-12-29-arxiv-2612-45079-lend.md",
+      "tags": [
+        "AI 基础设施",
+        "推测解码",
+        "KV Cache",
+        "SGLang"
+      ],
+      "excerpt": "让草稿模型借用主模型的一组检索注意力头，把百万 token 下草稿缓存从 20 GiB 降到 2.5 MiB。关键收益来自验证轮次减少与草稿开销受控，预填充仍是端到端瓶颈。",
+      "sequence": 123
     }
   ]
 }
